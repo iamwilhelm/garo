@@ -1,6 +1,6 @@
 # Garo 가로
 
-Garo is an array language whose operators are built, not memorized. Each operator is a single
+Garo is an array-oriented language whose operators are composed. Each operator is a single
 Hangul syllable put together from three parts: what it does, what it runs over, and how it
 finishes. Learn the thirty parts and you can read most of its 258 operators on sight.
 
