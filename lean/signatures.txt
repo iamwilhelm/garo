@@ -1,0 +1,260 @@
+| syllable | coordinate | form | parameter | on arrays | on a table |
+| --- | --- | --- | --- | --- | --- |
+| 기 | map · ㅣ · bare | `F기 x` | — | F decides | F decides |
+| 긱 | map · ㅣ · ㄱ greater | `긱 p x` | α or [α], or absent | [n] α → [n+rank p] α, any α | Table |
+| 긴 | map · ㅣ · ㄴ lesser | `긴 p x` | α or [α], or absent | [n] α → [n+rank p] α, any α | Table |
+| 긷 | map · ㅣ · ㄷ additive | `긷 p x` | a number or a duration, or Ints, or absent | [n] α → [n+rank p] α, α : Int Date Duration; [n] α → [n+rank p] α !err, α : Float | Table |
+| 길 | map · ㅣ · ㄹ multiplicative | `길 p x` | a number or a duration, or Ints, or absent | [n] α → [n+rank p] α, α : Int Duration; [n] α → [n+rank p] α !err, α : Float | Table |
+| 김 | map · ㅣ · ㅁ cardinality | `김 p x` | an Int ≥ 0 | [n] α → [n+1] α, any α | Table |
+| 깃 | map · ㅣ · ㅅ flip | `깃 x` | — | [n] α → [n] α, α : Int Float Bool Duration | Table |
+| 깊 | map · ㅣ · ㅍ absence | `깊 p x` | α | [n] α → [n] α, any α | Table |
+| 그 | map · ㅡ · bare | `F그 x` | — | F decides | F decides |
+| 극 | map · ㅡ · ㄱ greater | `극 p x` | α or [α], or absent | [n] α → [max(n, rank p)] α !err, any α | Table |
+| 근 | map · ㅡ · ㄴ lesser | `근 p x` | α or [α], or absent | [n] α → [max(n, rank p)] α !err, any α | Table |
+| 귿 | map · ㅡ · ㄷ additive | `귿 p x` | a number or a duration, or Ints, or absent | [n] α → [max(n, rank p)] α !err, α : Int Float Date Duration | Table |
+| 글 | map · ㅡ · ㄹ multiplicative | `글 p x` | a number or a duration, or Ints, or absent | [n] α → [max(n, rank p)] α !err, α : Int Float Duration | Table |
+| 금 | map · ㅡ · ㅁ cardinality | `금 p x` | an Int ≥ 0 | [n] α → [n+1] α, any α | [3] Int |
+| 긋 | map · ㅡ · ㅅ flip | `긋 x` | — | [n] α → [n] α, α : Int Float Bool Duration | Table |
+| 긍 | map · ㅡ · ㅇ balanced | `긍 x` | — | [n] α → [n] Float !err, α : Int Float | Table !err |
+| 긎 | map · ㅡ · ㅈ index | `긎 x` | — | [n] α → [n] Int, any α | Table |
+| 긒 | map · ㅡ · ㅍ absence | `긒 p x` | α | [n] α → [n] α, any α | Table |
+| 가 | map · ㅏ · bare | `F가 x` | — | F decides | F decides |
+| 각 | map · ㅏ · ㄱ greater | `각 p x` | α or [α], or absent | [n≥1] α → [n] α !err, any α | Table |
+| 간 | map · ㅏ · ㄴ lesser | `간 p x` | α or [α], or absent | [n≥1] α → [n] α !err, any α | Table |
+| 갇 | map · ㅏ · ㄷ additive | `갇 p x` | a number or a duration, or Ints, or absent | [n≥1] α → [n] α !err, α : Int Float Date Duration | Table |
+| 갈 | map · ㅏ · ㄹ multiplicative | `갈 p x` | a number or a duration, or Ints, or absent | [n≥1] α → [n] α !err, α : Int Float Duration | Table |
+| 감 | map · ㅏ · ㅁ cardinality | `감 p x` | an Int ≥ 0 | [n≥1] α → [n+1] α, any α | [3] Int |
+| 갓 | map · ㅏ · ㅅ flip | `갓 x` | — | [n≥1] α → [n] α, α : Int Float Bool Duration | Table |
+| 강 | map · ㅏ · ㅇ balanced | `강 x` | — | [n≥1] α → [n] Float !err, α : Int Float | Table !err |
+| 갖 | map · ㅏ · ㅈ index | `갖 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 갚 | map · ㅏ · ㅍ absence | `갚 p x` | α | [n≥1] α → [n] α, any α | Table |
+| 거 | map · ㅓ · bare | `F거 x` | — | F decides | F decides |
+| 걱 | map · ㅓ · ㄱ greater | `걱 p x` | α or [α], or absent | [n≥1] α → [n] α !err, any α | Table |
+| 건 | map · ㅓ · ㄴ lesser | `건 p x` | α or [α], or absent | [n≥1] α → [n] α !err, any α | Table |
+| 걷 | map · ㅓ · ㄷ additive | `걷 p x` | a number or a duration, or Ints, or absent | [n≥1] α → [n] α !err, α : Int Float Date Duration | Table |
+| 걸 | map · ㅓ · ㄹ multiplicative | `걸 p x` | a number or a duration, or Ints, or absent | [n≥1] α → [n] α !err, α : Int Float Duration | Table |
+| 검 | map · ㅓ · ㅁ cardinality | `검 p x` | an Int ≥ 0 | [n≥1] α → [n+1] α, any α | Record |
+| 것 | map · ㅓ · ㅅ flip | `것 x` | — | [n≥1] α → [n] α, α : Int Float Bool Duration | Table |
+| 겅 | map · ㅓ · ㅇ balanced | `겅 x` | — | [n≥1] α → [n] Float !err, α : Int Float | Table !err |
+| 겆 | map · ㅓ · ㅈ index | `겆 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 겊 | map · ㅓ · ㅍ absence | `겊 p x` | α | [n≥1] α → [n] α, any α | Table |
+| 고 | map · ㅗ · bare | `F고 x y` | — | F decides; with +: [n] α, [m] α → [n+m] α, α : Int Duration; [n] α, [m] α → [n+m] α !err, α : Float | ✗ |
+| 곡 | map · ㅗ · ㄱ greater | `곡 x y` | — | [n] α, [m] α → [n+m] α, any α | ✗ |
+| 곤 | map · ㅗ · ㄴ lesser | `곤 x y` | — | [n] α, [m] α → [n+m] α, any α | ✗ |
+| 곧 | map · ㅗ · ㄷ additive | `곧 x y` | — | [n] α, [m] α → [n+m] α, α : Int Duration; [n] α, [m] α → [n+m] α !err, α : Float | ✗ |
+| 골 | map · ㅗ · ㄹ multiplicative | `골 x y` | — | [n] α, [m] α → [n+m] α, α : Int; [n] α, [m] α → [n+m] α !err, α : Float | ✗ |
+| 구 | map · ㅜ · bare | `F구 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 국 | map · ㅜ · ㄱ greater | `국 x y` | — | [n] α, [m] α → [max(n, m)] α !err, any α | ✗ |
+| 군 | map · ㅜ · ㄴ lesser | `군 x y` | — | [n] α, [m] α → [max(n, m)] α !err, any α | ✗ |
+| 굳 | map · ㅜ · ㄷ additive | `굳 x y` | — | [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 굴 | map · ㅜ · ㄹ multiplicative | `굴 x y` | — | [n] α, [m] α → [max(n, m)] α !err, α : Int Float | ✗ |
+| 개 | map · ㅐ · bare | `F개 x y` | — | F decides | F decides |
+| 게 | map · ㅔ · bare | `F게 x` | — | F decides | F decides |
+| 니 | select · ㅣ · bare | `F니 x` | — | [1] α → [1] α, any α | ✗ |
+| 닉 | select · ㅣ · ㄱ greater | `닉 p x` | α | [1] α → [1] α, any α | ✗ |
+| 닌 | select · ㅣ · ㄴ lesser | `닌 p x` | α | [1] α → [1] α, any α | ✗ |
+| 닏 | select · ㅣ · ㄷ additive | `닏 p x` | α | [1] α → [1] α, α : Int Text Duration; [1] α → [1] α !err, α : Float | ✗ |
+| 닐 | select · ㅣ · ㄹ multiplicative | `닐 p x` | a number | [1] α → [1] α, α : Int; [1] α → [1] α !err, α : Float | ✗ |
+| 님 | select · ㅣ · ㅁ cardinality | `님 p x` | an Int ≥ 0 | [1] α → [1] α, any α | ✗ |
+| 닝 | select · ㅣ · ㅇ balanced | `닝 p x` | a number | [1] α → [1] α !err, α : Int Float | ✗ |
+| 닞 | select · ㅣ · ㅈ index | `닞 x` | — | [1] α → [1] Int, α : Bool | ✗ |
+| 닢 | select · ㅣ · ㅍ absence | `닢 x` | — | [1] α → [1] α, any α | ✗ |
+| 나 | select · ㅏ · bare | `F나 x` | — | [2] α → [2] α, any α | Table !err |
+| 남 | select · ㅏ · ㅁ cardinality | `남 p x` | an Int ≥ 0 | [2] α → [2] α, any α | Table !err |
+| 낲 | select · ㅏ · ㅍ absence | `낲 x` | — | [2] α → [2] α, any α | Table !err |
+| 너 | select · ㅓ · bare | `F너 x` | — | [2] α → [2] α, any α | ✗ |
+| 넘 | select · ㅓ · ㅁ cardinality | `넘 p x` | an Int ≥ 0 | [2] α → [2] α, any α | Table !err |
+| 넢 | select · ㅓ · ㅍ absence | `넢 x` | — | [2] α → [2] α, any α | ✗ |
+| 내 | select · ㅐ · bare | `F내 x y` | — | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 냄 | select · ㅐ · ㅁ cardinality | `냄 p x y` | κ or [κ] | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 네 | select · ㅔ · bare | `F네 x` | — | Groups of [n≥1] α → Groups of [1] α, any α | Groups of Table |
+| 드 | reduce · ㅡ · bare | `F드 x` | — | F decides; with +: [n≥1] α → [0] α, α : Int Text Duration; [n≥1] α → [0] α !err, α : Float | F decides; with +: [0] Int |
+| 득 | reduce · ㅡ · ㄱ greater | `득 x` | — | [n≥1] α → [0] Absent α, any α | [0] Absent Int |
+| 든 | reduce · ㅡ · ㄴ lesser | `든 x` | — | [n≥1] α → [0] Absent α, any α | [0] Absent Int |
+| 듣 | reduce · ㅡ · ㄷ additive | `듣 x` | — | [n≥1] α → [0] α, α : Int Text Duration; [n≥1] α → [0] α !err, α : Float | [0] Int |
+| 들 | reduce · ㅡ · ㄹ multiplicative | `들 x` | — | [n≥1] α → [0] α, α : Int; [n≥1] α → [0] α !err, α : Float | [0] Int |
+| 듬 | reduce · ㅡ · ㅁ cardinality | `듬 x` | — | [n≥1] α → [0] Int, any α | [0] Int |
+| 등 | reduce · ㅡ · ㅇ balanced | `등 x` | — | [n≥1] α → [0] Absent Float, α : Int; [n≥1] α → [0] Absent α !err, α : Float; [n≥1] α → [0] Absent α, α : Date Duration | [0] Absent Float |
+| 다 | reduce · ㅏ · bare | `F다 x` | — | F decides; with +: [n≥1] α → [n-1] α, α : Int Text Duration; [n≥1] α → [n-1] α !err, α : Float | F decides; with +: [1] Int |
+| 닥 | reduce · ㅏ · ㄱ greater | `닥 x` | — | [n≥1] α → [n-1] Absent α, any α | [1] Absent Int |
+| 단 | reduce · ㅏ · ㄴ lesser | `단 x` | — | [n≥1] α → [n-1] Absent α, any α | [1] Absent Int |
+| 닫 | reduce · ㅏ · ㄷ additive | `닫 x` | — | [n≥1] α → [n-1] α, α : Int Text Duration; [n≥1] α → [n-1] α !err, α : Float | [1] Int |
+| 달 | reduce · ㅏ · ㄹ multiplicative | `달 x` | — | [n≥1] α → [n-1] α, α : Int; [n≥1] α → [n-1] α !err, α : Float | [1] Int |
+| 담 | reduce · ㅏ · ㅁ cardinality | `담 x` | — | [n≥1] α → [n-1] Int, any α | [1] Int |
+| 당 | reduce · ㅏ · ㅇ balanced | `당 x` | — | [n≥1] α → [n-1] Absent Float, α : Int; [n≥1] α → [n-1] Absent α !err, α : Float; [n≥1] α → [n-1] Absent α, α : Date Duration | [1] Absent Float |
+| 더 | reduce · ㅓ · bare | `F더 x` | — | F decides; with +: [n≥1] α → [n-1] α, α : Int Text Duration; [n≥1] α → [n-1] α !err, α : Float | F decides; with +: Record |
+| 덕 | reduce · ㅓ · ㄱ greater | `덕 x` | — | [n≥1] α → [n-1] Absent α, any α | Record |
+| 던 | reduce · ㅓ · ㄴ lesser | `던 x` | — | [n≥1] α → [n-1] Absent α, any α | Record |
+| 덛 | reduce · ㅓ · ㄷ additive | `덛 x` | — | [n≥1] α → [n-1] α, α : Int Text Duration; [n≥1] α → [n-1] α !err, α : Float | Record |
+| 덜 | reduce · ㅓ · ㄹ multiplicative | `덜 x` | — | [n≥1] α → [n-1] α, α : Int; [n≥1] α → [n-1] α !err, α : Float | Record |
+| 덤 | reduce · ㅓ · ㅁ cardinality | `덤 x` | — | [n≥1] α → [n-1] Int, any α | Record |
+| 덩 | reduce · ㅓ · ㅇ balanced | `덩 x` | — | [n≥1] α → [n-1] Absent Float, α : Int; [n≥1] α → [n-1] Absent α !err, α : Float; [n≥1] α → [n-1] Absent α, α : Date Duration | Record |
+| 둗 | reduce · ㅜ · ㄷ additive | `둗 x y` | — | [n≥1] α, [m≥1] α → [n+m-2] α !err, α : Int Float | ✗ |
+| 대 | reduce · ㅐ · bare | `F대 x y` | — | F decides; with +: [1] κ, [n≥1] α → Table !err, α : Int Float Text Duration | F decides; with +: Table !err |
+| 댁 | reduce · ㅐ · ㄱ greater | `댁 x y` | — | [1] κ, [n≥1] α → Table !err, any α | Table !err |
+| 댄 | reduce · ㅐ · ㄴ lesser | `댄 x y` | — | [1] κ, [n≥1] α → Table !err, any α | Table !err |
+| 댇 | reduce · ㅐ · ㄷ additive | `댇 x y` | — | [1] κ, [n≥1] α → Table !err, α : Int Float Text Duration | Table !err |
+| 댈 | reduce · ㅐ · ㄹ multiplicative | `댈 x y` | — | [1] κ, [n≥1] α → Table !err, α : Int Float | Table !err |
+| 댐 | reduce · ㅐ · ㅁ cardinality | `댐 x y` | — | [1] κ, [n≥1] α → Table !err, any α | Table !err |
+| 댕 | reduce · ㅐ · ㅇ balanced | `댕 x y` | — | [1] κ, [n≥1] α → Table !err, α : Int Float Date Duration | Table !err |
+| 데 | reduce · ㅔ · bare | `F데 x` | — | F decides; with +: Groups of [n≥1] α → Table, α : Int Text Duration; Groups of [n≥1] α → Table !err, α : Float | F decides; with +: Table |
+| 덱 | reduce · ㅔ · ㄱ greater | `덱 x` | — | Groups of [n≥1] α → Table, any α | Table |
+| 덴 | reduce · ㅔ · ㄴ lesser | `덴 x` | — | Groups of [n≥1] α → Table, any α | Table |
+| 덷 | reduce · ㅔ · ㄷ additive | `덷 x` | — | Groups of [n≥1] α → Table, α : Int Text Duration; Groups of [n≥1] α → Table !err, α : Float | Table |
+| 델 | reduce · ㅔ · ㄹ multiplicative | `델 x` | — | Groups of [n≥1] α → Table, α : Int; Groups of [n≥1] α → Table !err, α : Float | Table |
+| 뎀 | reduce · ㅔ · ㅁ cardinality | `뎀 x` | — | Groups of [n≥1] α → Table, any α | Table |
+| 뎅 | reduce · ㅔ · ㅇ balanced | `뎅 x` | — | Groups of [n≥1] α → Table, α : Int Date Duration; Groups of [n≥1] α → Table !err, α : Float | Table |
+| 르 | scan · ㅡ · bare | `F르 x` | — | F decides; with +: [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | F decides; with +: Table |
+| 륵 | scan · ㅡ · ㄱ greater | `륵 x` | — | [n≥1] α → [n] α, any α | Table |
+| 른 | scan · ㅡ · ㄴ lesser | `른 x` | — | [n≥1] α → [n] α, any α | Table |
+| 륻 | scan · ㅡ · ㄷ additive | `륻 x` | — | [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | Table |
+| 를 | scan · ㅡ · ㄹ multiplicative | `를 x` | — | [n≥1] α → [n] α, α : Int; [n≥1] α → [n] α !err, α : Float | Table |
+| 름 | scan · ㅡ · ㅁ cardinality | `름 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 릉 | scan · ㅡ · ㅇ balanced | `릉 x` | — | [n≥1] α → [n] Float, α : Int; [n≥1] α → [n] α !err, α : Float; [n≥1] α → [n] α, α : Date Duration | Table |
+| 라 | scan · ㅏ · bare | `F라 x` | — | F decides; with +: [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | F decides; with +: Table |
+| 락 | scan · ㅏ · ㄱ greater | `락 x` | — | [n≥1] α → [n] α, any α | Table |
+| 란 | scan · ㅏ · ㄴ lesser | `란 x` | — | [n≥1] α → [n] α, any α | Table |
+| 랃 | scan · ㅏ · ㄷ additive | `랃 x` | — | [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | Table |
+| 랄 | scan · ㅏ · ㄹ multiplicative | `랄 x` | — | [n≥1] α → [n] α, α : Int; [n≥1] α → [n] α !err, α : Float | Table |
+| 람 | scan · ㅏ · ㅁ cardinality | `람 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 랑 | scan · ㅏ · ㅇ balanced | `랑 x` | — | [n≥1] α → [n] Float, α : Int; [n≥1] α → [n] α !err, α : Float; [n≥1] α → [n] α, α : Date Duration | Table |
+| 러 | scan · ㅓ · bare | `F러 x` | — | F decides; with +: [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | F decides; with +: Table |
+| 럭 | scan · ㅓ · ㄱ greater | `럭 x` | — | [n≥1] α → [n] α, any α | Table |
+| 런 | scan · ㅓ · ㄴ lesser | `런 x` | — | [n≥1] α → [n] α, any α | Table |
+| 럳 | scan · ㅓ · ㄷ additive | `럳 x` | — | [n≥1] α → [n] α, α : Int Text Duration; [n≥1] α → [n] α !err, α : Float | Table |
+| 럴 | scan · ㅓ · ㄹ multiplicative | `럴 x` | — | [n≥1] α → [n] α, α : Int; [n≥1] α → [n] α !err, α : Float | Table |
+| 럼 | scan · ㅓ · ㅁ cardinality | `럼 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 렁 | scan · ㅓ · ㅇ balanced | `렁 x` | — | [n≥1] α → [n] Float, α : Int; [n≥1] α → [n] α !err, α : Float; [n≥1] α → [n] α, α : Date Duration | Table |
+| 래 | scan · ㅐ · bare | `F래 x y` | — | F decides; with +: [1] κ, [n≥1] α → [n] α !err, α : Int Float Text Duration | F decides; with +: Table !err |
+| 랙 | scan · ㅐ · ㄱ greater | `랙 x y` | — | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 랜 | scan · ㅐ · ㄴ lesser | `랜 x y` | — | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 랟 | scan · ㅐ · ㄷ additive | `랟 x y` | — | [1] κ, [n≥1] α → [n] α !err, α : Int Float Text Duration | Table !err |
+| 랠 | scan · ㅐ · ㄹ multiplicative | `랠 x y` | — | [1] κ, [n≥1] α → [n] α !err, α : Int Float | Table !err |
+| 램 | scan · ㅐ · ㅁ cardinality | `램 x y` | — | [1] κ, [n≥1] α → [n] Int !err, any α | Table !err |
+| 랭 | scan · ㅐ · ㅇ balanced | `랭 x y` | — | [1] κ, [n≥1] α → [n] Float !err, α : Int; [1] κ, [n≥1] α → [n] α !err, α : Float Date Duration | Table !err |
+| 레 | scan · ㅔ · bare | `F레 x` | — | F decides; with +: Groups of [n≥1] α → [n] α, α : Int Text Duration; Groups of [n≥1] α → [n] α !err, α : Float | F decides; with +: Table |
+| 렉 | scan · ㅔ · ㄱ greater | `렉 x` | — | Groups of [n≥1] α → [n] α, any α | Table |
+| 렌 | scan · ㅔ · ㄴ lesser | `렌 x` | — | Groups of [n≥1] α → [n] α, any α | Table |
+| 렏 | scan · ㅔ · ㄷ additive | `렏 x` | — | Groups of [n≥1] α → [n] α, α : Int Text Duration; Groups of [n≥1] α → [n] α !err, α : Float | Table |
+| 렐 | scan · ㅔ · ㄹ multiplicative | `렐 x` | — | Groups of [n≥1] α → [n] α, α : Int; Groups of [n≥1] α → [n] α !err, α : Float | Table |
+| 렘 | scan · ㅔ · ㅁ cardinality | `렘 x` | — | Groups of [n≥1] α → [n] Int, any α | Table |
+| 렝 | scan · ㅔ · ㅇ balanced | `렝 x` | — | Groups of [n≥1] α → [n] Float, α : Int; Groups of [n≥1] α → [n] α !err, α : Float; Groups of [n≥1] α → [n] α, α : Date Duration | Table |
+| 믁 | shape · ㅡ · ㄱ greater | `믁 p x` | an Int ≥ 0 | [n≥1] α → [1] Absent α !err, any α | ✗ |
+| 믄 | shape · ㅡ · ㄴ lesser | `믄 p x` | an Int ≥ 0 | [n≥1] α → [1] α !err, any α | ✗ |
+| 믇 | shape · ㅡ · ㄷ additive | `믇 x` | — | [n≥1] α → [1] α, any α | ✗ |
+| 믐 | shape · ㅡ · ㅁ cardinality | `믐 p x` | an Int ≥ 0 | [n≥1] α → [1] α, any α | ✗ |
+| 믓 | shape · ㅡ · ㅅ flip | `믓 x` | — | [n≥1] α → [n] α, any α | ✗ |
+| 믕 | shape · ㅡ · ㅇ balanced | `믕 p x` | an Int ≥ 0, or Ints | [n≥1] α → [#p] α !err, any α | ✗ |
+| 막 | shape · ㅏ · ㄱ greater | `막 p x` | an Int ≥ 0 | [n≥1] α → [n] Absent α !err, any α | ✗ |
+| 만 | shape · ㅏ · ㄴ lesser | `만 p x` | an Int ≥ 0 | [n≥1] α → [n] α !err, any α | Table !err |
+| 맏 | shape · ㅏ · ㄷ additive | `맏 x` | — | [n≥2] α → [n-1] α, any α | ✗ |
+| 맘 | shape · ㅏ · ㅁ cardinality | `맘 p x` | an Int ≥ 0 | [n≥1] α → [n] α, any α | ✗ |
+| 맛 | shape · ㅏ · ㅅ flip | `맛 x` | — | [n≥2] α → [n] α, any α | ✗ |
+| 망 | shape · ㅏ · ㅇ balanced | `망 p x` | an Int ≥ 0, or Ints | [n≥1] α → [n−1+#p] α !err, any α | ✗ |
+| 먹 | shape · ㅓ · ㄱ greater | `먹 p x` | an Int ≥ 0 | [n≥1] α → [n] Absent α !err, any α | Table !err |
+| 먼 | shape · ㅓ · ㄴ lesser | `먼 p x` | an Int ≥ 0 | [n≥1] α → [n] α !err, any α | Table !err |
+| 먿 | shape · ㅓ · ㄷ additive | `먿 x` | — | [n≥2] α → [n-1] α, any α | ✗ |
+| 멈 | shape · ㅓ · ㅁ cardinality | `멈 p x` | an Int ≥ 0 | [n≥1] α → [n] α, any α | Table !err |
+| 멋 | shape · ㅓ · ㅅ flip | `멋 x` | — | [n≥2] α → [n] α, any α | ✗ |
+| 멍 | shape · ㅓ · ㅇ balanced | `멍 p x` | an Int ≥ 0, or Ints | [n≥1] α → [n−1+#p] α !err, any α | ✗ |
+| 매 | shape · ㅐ · bare | `F매 p x` | three names | ✗ | F decides; with +: Table !err |
+| 맴 | shape · ㅐ · ㅁ cardinality | `맴 p x` | three names | ✗ | Table !err |
+| 맷 | shape · ㅐ · ㅅ flip | `맷 p x` | Syms | [n] α → Table, any α | Table !err |
+| 박 | lift · ㅏ · ㄱ greater | `F박 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] Absent α, α : Int Duration; [n] α, [m] α → [max(n, m)] Absent α !err, α : Float | ✗ |
+| 반 | lift · ㅏ · ㄴ lesser | `F반 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α, α : Int Duration; [n] α, [m] α → [max(n, m)] α !err, α : Float | ✗ |
+| 받 | lift · ㅏ · ㄷ additive | `F받 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 밤 | lift · ㅏ · ㅁ cardinality | `F밤 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 방 | lift · ㅏ · ㅇ balanced | `F방 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] Float !err, α : Int Float | ✗ |
+| 벅 | lift · ㅓ · ㄱ greater | `F벅 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] Absent α, α : Int Duration; [n] α, [m] α → [max(n, m)] Absent α !err, α : Float | ✗ |
+| 번 | lift · ㅓ · ㄴ lesser | `F번 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α, α : Int Duration; [n] α, [m] α → [max(n, m)] α !err, α : Float | ✗ |
+| 벋 | lift · ㅓ · ㄷ additive | `F벋 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 범 | lift · ㅓ · ㅁ cardinality | `F범 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] α !err, α : Int Float Duration | ✗ |
+| 벙 | lift · ㅓ · ㅇ balanced | `F벙 x y` | — | F decides; with +: [n] α, [m] α → [max(n, m)] Float !err, α : Int Float | ✗ |
+| 백 | lift · ㅐ · ㄱ greater | `F백 x y` | — | ✗ | F decides; with +: Table |
+| 밴 | lift · ㅐ · ㄴ lesser | `F밴 x y` | — | ✗ | F decides; with +: Table |
+| 뱀 | lift · ㅐ · ㅁ cardinality | `F뱀 x y` | — | ✗ | F decides; with +: Table !err |
+| 싲 | order · ㅣ · ㅈ index | `싲 p x` | [α], ascending | [n] α → [n] Int !err, any α | ✗ |
+| 스 | order · ㅡ · bare | `F스 x` | — | F decides; with <: [n≥1] α → [n] α, any α | F decides; with <: Table |
+| 슥 | order · ㅡ · ㄱ greater | `슥 x` | — | [n≥1] α → [n] α, any α | Table |
+| 슨 | order · ㅡ · ㄴ lesser | `슨 x` | — | [n≥1] α → [n] α, any α | Table |
+| 슷 | order · ㅡ · ㅅ flip | `슷 x` | — | [n≥1] α → [n] α, any α | Table |
+| 슺 | order · ㅡ · ㅈ index | `슺 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 사 | order · ㅏ · bare | `F사 x` | — | F decides; with <: [n≥1] α → [n] α, any α | F decides; with <: Table |
+| 삭 | order · ㅏ · ㄱ greater | `삭 x` | — | [n≥1] α → [n] α, any α | Table |
+| 산 | order · ㅏ · ㄴ lesser | `산 x` | — | [n≥1] α → [n] α, any α | Table |
+| 삿 | order · ㅏ · ㅅ flip | `삿 x` | — | [n≥1] α → [n] α, any α | Table |
+| 샂 | order · ㅏ · ㅈ index | `샂 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 서 | order · ㅓ · bare | `F서 x` | — | F decides; with <: [n≥1] α → [n] α, any α | F decides; with <: Table |
+| 석 | order · ㅓ · ㄱ greater | `석 x` | — | [n≥1] α → [n] α, any α | Table |
+| 선 | order · ㅓ · ㄴ lesser | `선 x` | — | [n≥1] α → [n] α, any α | Table |
+| 섯 | order · ㅓ · ㅅ flip | `섯 x` | — | [n≥1] α → [n] α, any α | Table |
+| 섲 | order · ㅓ · ㅈ index | `섲 x` | — | [n≥1] α → [n] Int, any α | Table |
+| 새 | order · ㅐ · bare | `F새 x y` | — | F decides; with <: [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 색 | order · ㅐ · ㄱ greater | `색 x y` | — | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 샌 | order · ㅐ · ㄴ lesser | `샌 x y` | — | [1] κ, [n≥1] α → [n] α !err, any α | Table !err |
+| 섹 | order · ㅔ · ㄱ greater | `섹 x` | — | Groups of [n≥1] α → [n] α, any α | ✗ |
+| 센 | order · ㅔ · ㄴ lesser | `센 x` | — | Groups of [n≥1] α → [n] α, any α | ✗ |
+| 음 | ref · ㅡ · ㅁ cardinality | `음 p x` | an Int, or Ints, or absent | [n≥1] α → [rank p] Absent α, any α | [0] Absent Int |
+| 암 | ref · ㅏ · ㅁ cardinality | `암 p x` | an Int, or Ints, or absent | [n≥1] α → [n−1+rank p] Absent α, any α | [1] Int !err |
+| 엄 | ref · ㅓ · ㅁ cardinality | `엄 p x` | an Int, or Ints, or absent | [n≥1] α → [n−1+rank p] Absent α, any α | Record !err |
+| 앰 | ref · ㅐ · ㅁ cardinality | `앰 p x y` | κ or [κ], or absent | [1] κ, [n≥1] α → [n−1+rank p] Absent α !err, any α | Record !err |
+| 엠 | ref · ㅔ · ㅁ cardinality | `엠 p x` | an Int, or Ints, or absent | Groups of [n≥1] α → Table, any α | Table |
+| 직 | combine · ㅣ · ㄱ greater | `직 x y` | — | ✗ | Table |
+| 진 | combine · ㅣ · ㄴ lesser | `진 x y` | — | ✗ | Table |
+| 짐 | combine · ㅣ · ㅁ cardinality | `짐 x y` | — | ✗ | Table !err |
+| 징 | combine · ㅣ · ㅇ balanced | `징 x y` | — | ✗ | Table |
+| 즌 | combine · ㅡ · ㄴ lesser | `즌 x y` | — | [n≥1] α, [n≥1] α → [n] α !err, any α | Table !err |
+| 즏 | combine · ㅡ · ㄷ additive | `즏 x y` | — | [n≥1] α, [n≥1] α → [n] α !err, any α | Table !err |
+| 즘 | combine · ㅡ · ㅁ cardinality | `즘 x y` | — | [n≥1] α, [n≥1] α → [n] α !err, any α | Table !err |
+| 즛 | combine · ㅡ · ㅅ flip | `즛 x y` | — | [n≥1] α, [n≥1] α → [n] α !err, any α | Table !err |
+| 증 | combine · ㅡ · ㅇ balanced | `증 x y` | — | ✗ | Table |
+| 좀 | combine · ㅗ · ㅁ cardinality | `좀 x y` | — | ✗ | Table |
+| 재 | combine · ㅐ · bare | `F재 x y` | — | ✗ | F decides |
+| 잭 | combine · ㅐ · ㄱ greater | `잭 p x y` | a Sym | ✗ | Table !err |
+| 잰 | combine · ㅐ · ㄴ lesser | `잰 p x y` | a Sym | ✗ | Table !err |
+| 잼 | combine · ㅐ · ㅁ cardinality | `잼 p x y` | a Sym | ✗ | Table !err |
+| 잿 | combine · ㅐ · ㅅ flip | `잿 p x y` | a Sym | ✗ | Table !err |
+| 쟁 | combine · ㅐ · ㅇ balanced | `쟁 p x y` | a Sym | ✗ | Table !err |
+| 쟂 | combine · ㅐ · ㅈ index | `쟂 p x y` | a Sym | ✗ | Table !err |
+| 칮 | group · ㅣ · ㅈ index | `칮 x` | — | [1] α → Partition α, any α | ✗ |
+| 첟 | group · ㅓ · ㄷ additive | `첟 p x` | a number | [1] α → Partition Int, α : Int; [1] α → Partition Int !err, α : Float | ✗ |
+| 첨 | group · ㅓ · ㅁ cardinality | `첨 p x` | an Int ≥ 1 | [n≥1] α → Partition Int, any α | Partition Int |
+| 첫 | group · ㅓ · ㅅ flip | `첫 x` | — | [1] α → Partition Int, any α | ✗ |
+| 청 | group · ㅓ · ㅇ balanced | `청 p x` | an Int ≥ 1 | [1] α → Partition Int, α : Int Float | ✗ |
+| 첮 | group · ㅓ · ㅈ index | `첮 p x` | Ints, or Syms | [n≥1] α → Partition (p's type) !err, any α | Partition (p's type) !err |
+| 트 | generate · ㅡ · bare | `F트 p` | an Int ≥ 0, or Ints | F decides | — |
+| 특 | generate · ㅡ · ㄱ greater | `특 p` | an Int ≥ 0, or Ints | [#p] Int, one axis per dimension p names | — |
+| 튼 | generate · ㅡ · ㄴ lesser | `튼 p` | an Int ≥ 0, or Ints | [#p] Int, one axis per dimension p names | — |
+| 튿 | generate · ㅡ · ㄷ additive | `튿 p` | an Int ≥ 0, or Ints | [#p] Int, one axis per dimension p names | — |
+| 틀 | generate · ㅡ · ㄹ multiplicative | `틀 p` | Ints | [1] Int | — |
+| 틈 | generate · ㅡ · ㅁ cardinality | `틈 p` | an Int ≥ 0 | [2] Int | — |
+| 탇 | generate · ㅏ · ㄷ additive | `탇 p` | an Int ≥ 0, or Ints | [#p] Int, one axis per dimension p names | — |
+| 턷 | generate · ㅓ · ㄷ additive | `턷 p` | an Int ≥ 0, or Ints | [#p] Int, one axis per dimension p names | — |
+| 하 | local · ㅏ · bare | `F하 p x` | an Int ≥ 1 | F decides; with +: [n≥1] α → [n] Absent α, α : Int Text Duration; [n≥1] α → [n] Absent α !err, α : Float | F decides; with +: Table |
+| 학 | local · ㅏ · ㄱ greater | `학 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, any α | Table |
+| 한 | local · ㅏ · ㄴ lesser | `한 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, any α | Table |
+| 핟 | local · ㅏ · ㄷ additive | `핟 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, α : Int Text Duration; [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 할 | local · ㅏ · ㄹ multiplicative | `할 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, α : Int; [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 함 | local · ㅏ · ㅁ cardinality | `함 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent Int, any α | Table |
+| 항 | local · ㅏ · ㅇ balanced | `항 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent Float, α : Int; [n≥1] α → [n] Absent α !err, α : Float; [n≥1] α → [n] Absent α, α : Date Duration | Table |
+| 허 | local · ㅓ · bare | `F허 p x` | an Int ≥ 1 | F decides; with +: [n≥1] α → [n] Absent α, α : Int Text Duration; [n≥1] α → [n] Absent α !err, α : Float | F decides; with +: Table |
+| 헉 | local · ㅓ · ㄱ greater | `헉 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, any α | Table |
+| 헌 | local · ㅓ · ㄴ lesser | `헌 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, any α | Table |
+| 헏 | local · ㅓ · ㄷ additive | `헏 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, α : Int Text Duration; [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 헐 | local · ㅓ · ㄹ multiplicative | `헐 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent α, α : Int; [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 험 | local · ㅓ · ㅁ cardinality | `험 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent Int, any α | Table |
+| 헝 | local · ㅓ · ㅇ balanced | `헝 p x` | an Int ≥ 1 | [n≥1] α → [n] Absent Float, α : Int; [n≥1] α → [n] Absent α !err, α : Float; [n≥1] α → [n] Absent α, α : Date Duration | Table |
+| 해 | local · ㅐ · bare | `F해 p x y` | an Int ≥ 1 | F decides; with +: [1] κ, [n≥1] α → [n] Absent α !err, α : Int Float Text Duration | F decides; with +: Table !err |
+| 핵 | local · ㅐ · ㄱ greater | `핵 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent α !err, any α | Table !err |
+| 핸 | local · ㅐ · ㄴ lesser | `핸 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent α !err, any α | Table !err |
+| 핻 | local · ㅐ · ㄷ additive | `핻 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent α !err, α : Int Float Text Duration | Table !err |
+| 핼 | local · ㅐ · ㄹ multiplicative | `핼 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent α !err, α : Int Float | Table !err |
+| 햄 | local · ㅐ · ㅁ cardinality | `햄 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent Int !err, any α | Table !err |
+| 행 | local · ㅐ · ㅇ balanced | `행 p x y` | an Int ≥ 1 | [1] κ, [n≥1] α → [n] Absent Float !err, α : Int; [1] κ, [n≥1] α → [n] Absent α !err, α : Float Date Duration | Table !err |
+| 헤 | local · ㅔ · bare | `F헤 p x` | an Int ≥ 1 | F decides; with +: Groups of [n≥1] α → [n] Absent α, α : Int Text Duration; Groups of [n≥1] α → [n] Absent α !err, α : Float | F decides; with +: Table |
+| 헥 | local · ㅔ · ㄱ greater | `헥 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent α, any α | Table |
+| 헨 | local · ㅔ · ㄴ lesser | `헨 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent α, any α | Table |
+| 헫 | local · ㅔ · ㄷ additive | `헫 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent α, α : Int Text Duration; Groups of [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 헬 | local · ㅔ · ㄹ multiplicative | `헬 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent α, α : Int; Groups of [n≥1] α → [n] Absent α !err, α : Float | Table |
+| 헴 | local · ㅔ · ㅁ cardinality | `헴 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent Int, any α | Table |
+| 헹 | local · ㅔ · ㅇ balanced | `헹 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent Float, α : Int; Groups of [n≥1] α → [n] Absent α !err, α : Float; Groups of [n≥1] α → [n] Absent α, α : Date Duration | Table |

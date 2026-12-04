@@ -1,0 +1,285 @@
+기  ⟨F unary⟩ each[elements](F(u)) x
+긱  ⟨p meets units⟩ each[elements]((u ⌈ p)) x
+긴  ⟨p meets units⟩ each[elements]((u ⌊ p)) x
+긷  ⟨p meets units⟩ each[elements]((u + p)) x
+길  ⟨p meets units⟩ each[elements]((u × p)) x
+김  ⟨p ≥ 0⟩ each[elements](replicate(p, u)) x
+깃  each[elements](flip(u)) x
+깊  ⟨p present⟩ each[elements](fill(p, u)) x
+그  ⟨F unary⟩ each[whole](F(u)) x
+극  ⟨p meets units⟩ each[flat]((u ⌈ p)) x
+근  ⟨p meets units⟩ each[flat]((u ⌊ p)) x
+귿  ⟨p meets units⟩ each[flat]((u + p)) x
+글  ⟨p meets units⟩ each[flat]((u × p)) x
+금  ⟨p ≥ 0⟩ each[flat](replicate(p, u)) x
+긋  each[flat](flip(u)) x
+긍  each[flat](normalize(u)) x
+긎  each[flat](positions(u)) x
+긒  ⟨p present⟩ each[flat](fill(p, u)) x
+가  ⟨F unary⟩ ⟨axis⟩ each[rows](F(u)) x
+각  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅏ]((u ⌈ p)) x
+간  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅏ]((u ⌊ p)) x
+갇  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅏ]((u + p)) x
+갈  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅏ]((u × p)) x
+감  ⟨p ≥ 0⟩ ⟨axis⟩ each[lanes ㅏ](replicate(p, u)) x
+갓  ⟨axis⟩ each[lanes ㅏ](flip(u)) x
+강  ⟨axis⟩ each[lanes ㅏ](normalize(u)) x
+갖  ⟨axis⟩ each[lanes ㅏ](positions(u)) x
+갚  ⟨p present⟩ ⟨axis⟩ each[lanes ㅏ](fill(p, u)) x
+거  ⟨F unary⟩ ⟨axis⟩ each[lanes ㅓ](F(u)) x
+걱  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅓ]((u ⌈ p)) x
+건  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅓ]((u ⌊ p)) x
+걷  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅓ]((u + p)) x
+걸  ⟨p meets units⟩ ⟨axis⟩ each[lanes ㅓ]((u × p)) x
+검  ⟨p ≥ 0⟩ ⟨axis⟩ each[lanes ㅓ](replicate(p, u)) x
+것  ⟨axis⟩ each[lanes ㅓ](flip(u)) x
+겅  ⟨axis⟩ each[lanes ㅓ](normalize(u)) x
+겆  ⟨axis⟩ each[lanes ㅓ](positions(u)) x
+겊  ⟨p present⟩ ⟨axis⟩ each[lanes ㅓ](fill(p, u)) x
+고  pairs[outer](F(u, w)) x y
+곡  pairs[outer]((u ⌈ w)) x y
+곤  pairs[outer]((u ⌊ w)) x y
+곧  pairs[outer]((u + w)) x y
+골  pairs[outer]((u × w)) x y
+구  pairs[zip](F(u, w)) x y
+국  pairs[zip]((u ⌈ w)) x y
+군  pairs[zip]((u ⌊ w)) x y
+굳  pairs[zip]((u + w)) x y
+굴  pairs[zip]((u × w)) x y
+개  ⟨F meets keys⟩ ⟨keys=rows⟩ each[groups→rows](F(key, u)) y[partition[byValue](x)]
+게  ⟨F unary⟩ ⟨groups⟩ each[groups→table](F(u)) x
+니  ⟨F unary⟩ ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ x@leading[where(each[items](bool(F(u))) x)]
+닉  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ ⟨scalar p⟩ ⟨p present⟩ x@leading[where((x > p))]
+닌  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ ⟨scalar p⟩ ⟨p present⟩ x@leading[where((x < p))]
+닏  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ ⟨scalar p⟩ ⟨p present⟩ x@leading[where(agg[ㄴ prefix] (agg[ㄷ prefix] x < p))]
+닐  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ ⟨scalar p⟩ ⟨p present⟩ x@leading[where(agg[ㄴ prefix] (agg[ㄹ prefix] x < p))]
+님  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ x@leading[positions[first leading](p, x)]
+닝  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ x@leading[where(withinSd(p, x))]
+닞  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ where(x)
+닢  ⟨not a table⟩ ⟨selectable⟩ ⟨vector|table⟩ x@leading[where(each[items](complete(u)) x)]
+나  ⟨F unary⟩ ⟨selectable⟩ ⟨matrix⟩ x@frame ㅏ[where(each[rows](bool(F(u))) x)]
+남  ⟨selectable⟩ ⟨matrix⟩ x@frame ㅏ[positions[first frame ㅏ](p, x)]
+낲  ⟨selectable⟩ ⟨matrix⟩ x@frame ㅏ[where(each[rows](complete(u)) x)]
+너  ⟨F unary⟩ ⟨not a table⟩ ⟨selectable⟩ ⟨matrix⟩ x@frame ㅓ[where(each[lanes ㅓ](bool(F(u))) x)]
+넘  ⟨selectable⟩ ⟨matrix⟩ x@frame ㅓ[positions[first frame ㅓ](p, x)]
+넢  ⟨not a table⟩ ⟨selectable⟩ ⟨matrix⟩ x@frame ㅓ[where(each[lanes ㅓ](complete(u)) x)]
+내  ⟨F unary⟩ ⟨array x⟩ ⟨keys=rows⟩ y@leading[where(each[items](bool(F(u))) x)]
+냄  ⟨p complete⟩ ⟨key vector⟩ ⟨keys ~ p⟩ ⟨keys=rows⟩ y@leading[where((x ∈ p))]
+네  ⟨F unary⟩ ⟨groups⟩ x@leading[where(each[groups→vector](bool(F(u))) x)]
+드  ⟨axis⟩ each[lanes ㅡ](agg[F all] u) x
+득  ⟨axis⟩ each[lanes ㅡ](agg[ㄱ all] u) x
+든  ⟨axis⟩ each[lanes ㅡ](agg[ㄴ all] u) x
+듣  ⟨axis⟩ each[lanes ㅡ](agg[ㄷ all] u) x
+들  ⟨axis⟩ each[lanes ㅡ](agg[ㄹ all] u) x
+듬  ⟨axis⟩ each[lanes ㅡ](agg[ㅁ all] u) x
+등  ⟨axis⟩ each[lanes ㅡ](agg[ㅇ all] u) x
+다  ⟨axis⟩ each[lanes ㅏ](agg[F all] u) x
+닥  ⟨axis⟩ each[lanes ㅏ](agg[ㄱ all] u) x
+단  ⟨axis⟩ each[lanes ㅏ](agg[ㄴ all] u) x
+닫  ⟨axis⟩ each[lanes ㅏ](agg[ㄷ all] u) x
+달  ⟨axis⟩ each[lanes ㅏ](agg[ㄹ all] u) x
+담  ⟨axis⟩ each[lanes ㅏ](agg[ㅁ all] u) x
+당  ⟨axis⟩ each[lanes ㅏ](agg[ㅇ all] u) x
+더  ⟨axis⟩ each[lanes ㅓ](agg[F all] u) x
+덕  ⟨axis⟩ each[lanes ㅓ](agg[ㄱ all] u) x
+던  ⟨axis⟩ each[lanes ㅓ](agg[ㄴ all] u) x
+덛  ⟨axis⟩ each[lanes ㅓ](agg[ㄷ all] u) x
+덜  ⟨axis⟩ each[lanes ㅓ](agg[ㄹ all] u) x
+덤  ⟨axis⟩ each[lanes ㅓ](agg[ㅁ all] u) x
+덩  ⟨axis⟩ each[lanes ㅓ](agg[ㅇ all] u) x
+둗  pairs[lanes](agg[ㄷ all] (u × w)) x y
+대  ⟨F applies⟩ ⟨keys=rows⟩ each[groups→table](agg[F all] u) y[partition[byValue](x)]
+댁  ⟨ㄱ applies⟩ ⟨keys=rows⟩ each[groups→table](agg[ㄱ all] u) y[partition[byValue](x)]
+댄  ⟨ㄴ applies⟩ ⟨keys=rows⟩ each[groups→table](agg[ㄴ all] u) y[partition[byValue](x)]
+댇  ⟨ㄷ applies⟩ ⟨keys=rows⟩ each[groups→table](agg[ㄷ all] u) y[partition[byValue](x)]
+댈  ⟨ㄹ applies⟩ ⟨keys=rows⟩ each[groups→table](agg[ㄹ all] u) y[partition[byValue](x)]
+댐  ⟨keys=rows⟩ each[groups→table](agg[ㅁ all] u) y[partition[byValue](x)]
+댕  ⟨ㅇ applies⟩ ⟨keys=rows⟩ each[groups→table](agg[ㅇ all] u) y[partition[byValue](x)]
+데  ⟨groups⟩ each[groups→table](agg[F all] u) x
+덱  ⟨groups⟩ each[groups→table](agg[ㄱ all] u) x
+덴  ⟨groups⟩ each[groups→table](agg[ㄴ all] u) x
+덷  ⟨groups⟩ each[groups→table](agg[ㄷ all] u) x
+델  ⟨groups⟩ each[groups→table](agg[ㄹ all] u) x
+뎀  each[groups→table](agg[ㅁ all] u) x
+뎅  ⟨groups⟩ each[groups→table](agg[ㅇ all] u) x
+르  ⟨axis⟩ each[lanes ㅡ](agg[F prefix] u) x
+륵  ⟨axis⟩ each[lanes ㅡ](agg[ㄱ prefix] u) x
+른  ⟨axis⟩ each[lanes ㅡ](agg[ㄴ prefix] u) x
+륻  ⟨axis⟩ each[lanes ㅡ](agg[ㄷ prefix] u) x
+를  ⟨axis⟩ each[lanes ㅡ](agg[ㄹ prefix] u) x
+름  ⟨axis⟩ each[lanes ㅡ](agg[ㅁ prefix] u) x
+릉  ⟨axis⟩ each[lanes ㅡ](agg[ㅇ prefix] u) x
+라  ⟨axis⟩ each[lanes ㅏ](agg[F prefix] u) x
+락  ⟨axis⟩ each[lanes ㅏ](agg[ㄱ prefix] u) x
+란  ⟨axis⟩ each[lanes ㅏ](agg[ㄴ prefix] u) x
+랃  ⟨axis⟩ each[lanes ㅏ](agg[ㄷ prefix] u) x
+랄  ⟨axis⟩ each[lanes ㅏ](agg[ㄹ prefix] u) x
+람  ⟨axis⟩ each[lanes ㅏ](agg[ㅁ prefix] u) x
+랑  ⟨axis⟩ each[lanes ㅏ](agg[ㅇ prefix] u) x
+러  ⟨axis⟩ each[lanes ㅓ](agg[F prefix] u) x
+럭  ⟨axis⟩ each[lanes ㅓ](agg[ㄱ prefix] u) x
+런  ⟨axis⟩ each[lanes ㅓ](agg[ㄴ prefix] u) x
+럳  ⟨axis⟩ each[lanes ㅓ](agg[ㄷ prefix] u) x
+럴  ⟨axis⟩ each[lanes ㅓ](agg[ㄹ prefix] u) x
+럼  ⟨axis⟩ each[lanes ㅓ](agg[ㅁ prefix] u) x
+렁  ⟨axis⟩ each[lanes ㅓ](agg[ㅇ prefix] u) x
+래  ⟨F applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[F prefix] u) y[partition[byValue](x)]
+랙  ⟨ㄱ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄱ prefix] u) y[partition[byValue](x)]
+랜  ⟨ㄴ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄴ prefix] u) y[partition[byValue](x)]
+랟  ⟨ㄷ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄷ prefix] u) y[partition[byValue](x)]
+랠  ⟨ㄹ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄹ prefix] u) y[partition[byValue](x)]
+램  ⟨ㅁ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㅁ prefix] u) y[partition[byValue](x)]
+랭  ⟨ㅇ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㅇ prefix] u) y[partition[byValue](x)]
+레  ⟨groups⟩ each[groups→rows](agg[F prefix] u) x
+렉  ⟨groups⟩ each[groups→rows](agg[ㄱ prefix] u) x
+렌  ⟨groups⟩ each[groups→rows](agg[ㄴ prefix] u) x
+렏  ⟨groups⟩ each[groups→rows](agg[ㄷ prefix] u) x
+렐  ⟨groups⟩ each[groups→rows](agg[ㄹ prefix] u) x
+렘  ⟨groups⟩ each[groups→rows](agg[ㅁ prefix] u) x
+렝  ⟨groups⟩ each[groups→rows](agg[ㅇ prefix] u) x
+믁  ⟨not a table⟩ ⟨axis⟩ x@axis ㅡ[positions[pad axis ㅡ](p, x)]
+믄  ⟨not a table⟩ ⟨axis⟩ x@axis ㅡ[positions[trim axis ㅡ](p, x)]
+믇  ⟨not a table⟩ ⟨axis⟩ merge[ㅡ] x
+믐  ⟨not a table⟩ ⟨axis⟩ x@axis ㅡ[positions[tile axis ㅡ](p, x)]
+믓  ⟨not a table⟩ ⟨axis⟩ transpose[ㅡ] x
+믕  ⟨not a table⟩ ⟨axis⟩ split[ㅡ] x
+막  ⟨not a table⟩ ⟨axis⟩ x@axis ㅏ[positions[pad axis ㅏ](p, x)]
+만  ⟨axis⟩ x@axis ㅏ[positions[trim axis ㅏ](p, x)]
+맏  ⟨not a table⟩ ⟨axis⟩ merge[ㅏ] x
+맘  ⟨not a table⟩ ⟨axis⟩ x@axis ㅏ[positions[tile axis ㅏ](p, x)]
+맛  ⟨not a table⟩ ⟨axis⟩ transpose[ㅏ] x
+망  ⟨not a table⟩ ⟨axis⟩ split[ㅏ] x
+먹  ⟨axis⟩ x@axis ㅓ[positions[pad axis ㅓ](p, x)]
+먼  ⟨axis⟩ x@axis ㅓ[positions[trim axis ㅓ](p, x)]
+먿  ⟨not a table⟩ ⟨axis⟩ merge[ㅓ] x
+멈  ⟨axis⟩ x@axis ㅓ[positions[tile axis ㅓ](p, x)]
+멋  ⟨not a table⟩ ⟨axis⟩ transpose[ㅓ] x
+멍  ⟨not a table⟩ ⟨axis⟩ split[ㅓ] x
+매  pivot[F](p) x
+맴  pivot[ㅁ](p) x
+맷  unpivot(p) x
+박  pairs[aligned ㅏ extend](F(u, w)) x y
+반  pairs[aligned ㅏ clip](F(u, w)) x y
+받  pairs[aligned ㅏ tile](F(u, w)) x y
+밤  pairs[aligned ㅏ strict](F(u, w)) x y
+방  pairs[aligned ㅏ interpolate](F(u, w)) x y
+벅  pairs[aligned ㅓ extend](F(u, w)) x y
+번  pairs[aligned ㅓ clip](F(u, w)) x y
+벋  pairs[aligned ㅓ tile](F(u, w)) x y
+범  pairs[aligned ㅓ strict](F(u, w)) x y
+벙  pairs[aligned ㅓ interpolate](F(u, w)) x y
+백  pairs[byKey union](F(u, w)) x y
+밴  pairs[byKey shared](F(u, w)) x y
+뱀  pairs[byKey strict](F(u, w)) x y
+싲  bins(p, x)
+스  ⟨F compares⟩ ⟨axis⟩ each[lanes ㅡ](u@leading[grade[F](u)]) x
+슥  ⟨axis⟩ each[lanes ㅡ](u@leading[grade[ㄱ](u)]) x
+슨  ⟨axis⟩ each[lanes ㅡ](u@leading[grade[ㄴ](u)]) x
+슷  ⟨axis⟩ each[lanes ㅡ](u@leading[positions[reversed leading](p, u)]) x
+슺  ⟨axis⟩ each[lanes ㅡ](grade[ㄴ](u)) x
+사  ⟨F compares⟩ ⟨axis⟩ each[lanes ㅏ](u@leading[grade[F](u)]) x
+삭  ⟨axis⟩ each[lanes ㅏ](u@leading[grade[ㄱ](u)]) x
+산  ⟨axis⟩ each[lanes ㅏ](u@leading[grade[ㄴ](u)]) x
+삿  ⟨axis⟩ each[lanes ㅏ](u@leading[positions[reversed leading](p, u)]) x
+샂  ⟨axis⟩ each[lanes ㅏ](grade[ㄴ](u)) x
+서  ⟨F compares⟩ ⟨axis⟩ each[lanes ㅓ](u@leading[grade[F](u)]) x
+석  ⟨axis⟩ each[lanes ㅓ](u@leading[grade[ㄱ](u)]) x
+선  ⟨axis⟩ each[lanes ㅓ](u@leading[grade[ㄴ](u)]) x
+섯  ⟨axis⟩ each[lanes ㅓ](u@leading[positions[reversed leading](p, u)]) x
+섲  ⟨axis⟩ each[lanes ㅓ](grade[ㄴ](u)) x
+새  ⟨F compares⟩ ⟨key vector⟩ ⟨axis⟩ ⟨keys=items⟩ y@leading[grade[F](x)]
+색  ⟨key vector⟩ ⟨axis⟩ ⟨keys=items⟩ y@leading[grade[ㄱ](x)]
+샌  ⟨key vector⟩ ⟨axis⟩ ⟨keys=items⟩ y@leading[grade[ㄴ](x)]
+섹  ⟨groups⟩ each[groups→rows](u@leading[grade[ㄱ](u)]) x
+센  ⟨groups⟩ each[groups→rows](u@leading[grade[ㄴ](u)]) x
+음  ⟨not groups⟩ ⟨axis⟩ x@axis ㅡ[p]
+암  ⟨not groups⟩ ⟨axis⟩ x@axis ㅏ[p]
+엄  ⟨not groups⟩ ⟨axis⟩ x@axis ㅓ[p]
+앰  ⟨key vector⟩ ⟨keys ~ p⟩ ⟨axis⟩ ⟨keys=items⟩ y@leading[lookup(p, x)]
+엠  ⟨groups⟩ each[groups→table](u@axis ㅓ[p]) x
+직  zip[keepB] x y
+진  zip[keepA] x y
+짐  zip[equal] x y
+징  zip[keepBoth] x y
+즌  intersect x y
+즏  union x y
+즘  concat[same] x y
+즛  except x y
+증  concat[union] x y
+좀  cross x y
+재  join[F] x y
+잭  join[right](p) x y
+잰  join[left](p) x y
+잼  join[inner](p) x y
+잿  join[anti](p) x y
+쟁  join[full](p) x y
+쟂  join[pairs](p) x y
+칮  partition[byValue](x)
+첟  partition[sessions](x)
+첨  partition[chunks](x)
+첫  partition[runs](x)
+청  partition[quantiles](x)
+첮  partition[byKey](x)
+트  ⟨F unary⟩ each[elements](F(u)) iota(p)
+특  constant(1, p)
+튼  constant(0, p)
+튿  each[lanes ㅡ](positions(u)) constant(1, p)
+틀  agg[ㄹ prefix] powersSeed(p)
+틈  identity(p)
+탇  each[lanes ㅏ](positions(u)) constant(1, p)
+턷  each[lanes ㅓ](positions(u)) constant(1, p)
+하  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[F window] u) x
+학  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㄱ window] u) x
+한  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㄴ window] u) x
+핟  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㄷ window] u) x
+할  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㄹ window] u) x
+함  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㅁ window] u) x
+항  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅏ](agg[ㅇ window] u) x
+허  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[F window] u) x
+헉  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㄱ window] u) x
+헌  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㄴ window] u) x
+헏  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㄷ window] u) x
+헐  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㄹ window] u) x
+험  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㅁ window] u) x
+헝  ⟨p ≥ 1⟩ ⟨axis⟩ each[lanes ㅓ](agg[ㅇ window] u) x
+해  ⟨p ≥ 1⟩ ⟨F applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[F window] u) y[partition[byValue](x)]
+핵  ⟨p ≥ 1⟩ ⟨ㄱ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄱ window] u) y[partition[byValue](x)]
+핸  ⟨p ≥ 1⟩ ⟨ㄴ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄴ window] u) y[partition[byValue](x)]
+핻  ⟨p ≥ 1⟩ ⟨ㄷ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄷ window] u) y[partition[byValue](x)]
+핼  ⟨p ≥ 1⟩ ⟨ㄹ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㄹ window] u) y[partition[byValue](x)]
+햄  ⟨p ≥ 1⟩ ⟨ㅁ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㅁ window] u) y[partition[byValue](x)]
+행  ⟨p ≥ 1⟩ ⟨ㅇ applies⟩ ⟨keys=rows⟩ each[groups→rows](agg[ㅇ window] u) y[partition[byValue](x)]
+헤  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[F window] u) x
+헥  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㄱ window] u) x
+헨  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㄴ window] u) x
+헫  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㄷ window] u) x
+헬  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㄹ window] u) x
+헴  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㅁ window] u) x
+헹  ⟨p ≥ 1⟩ ⟨groups⟩ each[groups→rows](agg[ㅇ window] u) x
+
+
+finals whose term changes with the vowel (24):
+map bare: 기그가거게 | 고 | 구 | 개
+map ㄱ: 긱극각걱 | 곡 | 국
+map ㄴ: 긴근간건 | 곤 | 군
+map ㄷ: 긷귿갇걷 | 곧 | 굳
+map ㄹ: 길글갈걸 | 골 | 굴
+select bare: 니나너네 | 내
+select ㅁ: 님남넘 | 냄
+reduce ㄷ: 듣닫덛댇덷 | 둗
+shape ㅁ: 믐맘멈 | 맴
+shape ㅅ: 믓맛멋 | 맷
+lift ㄱ: 박벅 | 백
+lift ㄴ: 반번 | 밴
+lift ㅁ: 밤범 | 뱀
+order bare: 스사서 | 새
+order ㄱ: 슥삭석섹 | 색
+order ㄴ: 슨산선센 | 샌
+order ㅈ: 싲 | 슺샂섲
+ref ㅁ: 음암엄 | 앰 | 엠
+combine ㄱ: 직 | 잭
+combine ㄴ: 진 | 즌 | 잰
+combine ㅁ: 짐 | 즘 | 좀 | 잼
+combine ㅅ: 즛 | 잿
+combine ㅇ: 징 | 증 | 쟁
+group ㅈ: 칮 | 첮

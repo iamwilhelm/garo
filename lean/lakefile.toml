@@ -1,0 +1,19 @@
+name = "garo"
+version = "0.1.0"
+defaultTargets = ["garo"]
+
+[[lean_lib]]
+name = "Garo"
+
+# The command line: the REPL and its terminal loop. Garo never imports it.
+[[lean_lib]]
+name = "Cli"
+
+# The C entry point for embedding (garo_eval), which ../runtime builds into
+# WebAssembly. Garo never imports it either.
+[[lean_lib]]
+name = "Web"
+
+[[lean_exe]]
+name = "garo"
+root = "Main"
