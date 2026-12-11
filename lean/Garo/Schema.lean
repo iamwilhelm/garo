@@ -223,7 +223,7 @@ partial def _root_.Garo.Expr.mentions (names : List String) : Expr → Bool
   | .var n => names.contains n
   | .lit _ | .prim _ | .named _ => false
   | .arr items | .train items => items.any (·.mentions names)
-  | .block b | .flip b | .tryF b | .lambda _ b => b.mentions names
+  | .block b | .swap b | .self b | .tryF b | .lambda _ b | .ranked b _ => b.mentions names
   | .over f g | .compose f g | .monadic f g | .index f g => f.mentions names || g.mentions names
   | .dyadic f l r => f.mentions names || l.mentions names || r.mentions names
   | .partialSyl _ op ps => (op.map (·.mentions names)).getD false || ps.any (·.mentions names)

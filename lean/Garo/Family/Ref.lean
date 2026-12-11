@@ -26,7 +26,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
   | .grouped =>
     if q == some .cardinality then .minted .withParam
     else .refused .unminted "D56: picking from each group is 엠 n g"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   | .keyed =>
     match q with
     | some .cardinality => .minted { params := 1, data := 2 }

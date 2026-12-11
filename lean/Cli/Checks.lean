@@ -83,7 +83,7 @@ def checks : List (String × Bool) :=
     ("↑ recalls the newest input", recalled.line.text == "닫 x"),
     ("↑↑ the one before", recalledTwice.line.text == "x := [[1, 2], [3, 4]]"),
     ("↓ past the newest brings back the draft", restored.line.text == "draft"),
-    ("the explainer glosses 닫 and names its parts", explained.contains "닫  sum"
+    ("the explainer glosses 닫 and names its parts", explained.contains "닫  sum of each row"
       && explained.contains "ㄷ reduce · ㅏ the last axis (each row) · ㄷ additive (sum)"),
     ("the explainer shows 닫's form, type and core term", explained.contains "use      `닫 x`"
       && explained.contains "core     " && explained.contains "arrays   " && explained.contains "table    "),
@@ -151,6 +151,18 @@ def checks : List (String × Bool) :=
       (evalLine (evalLine {} "y := 5").1 "y + 1").2.output == "6"),
     ("`:=` with no value name on its left is an expression, not a binding",
       !(evalLine {} "Tier := 3").2.ok),
+    -- Defining functions (D129, D130).
+    ("a function definition lasts for later lines",
+      let (env, def_) := evalLine {} "Size = {듣 x}'1"
+      def_.output == "Size defined" && (evalLine env "Size [[30, 20, 10], [50, 40, 25]]").2.output == "[60, 115]"),
+    ("a signature declares the item, and a later definition follows it",
+      let env := (evalLine (evalLine {} "Size : [1] Float → Float").1 "Size = {듣 x}").1
+      (evalLine env "Size [[30, 20, 10], [50, 40, 25]]").2.output == "[60, 115]"),
+    ("a signature that disagrees with the rank mark is refused, and leaves the session as it was",
+      let env := (evalLine {} "Size = {듣 x}'1").1
+      let (env', sig) := evalLine env "Size : [2] Float → Float"
+      !sig.ok && (evalLine env' "Size [1, 2]").2.output == "3"),
+    ("a comparison is an expression, not a definition", (evalLine {} "1 = 1").2.output == "true"),
     -- The run-order hint (D112): a glued word runs left to right.
     ("a glued word shows the order its steps run in",
       (screenText (feed (typed "긎닫가 m"))).contains "this word runs left to right: 긎 → 닫 → 가"),

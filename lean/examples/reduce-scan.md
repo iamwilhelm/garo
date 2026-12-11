@@ -18,7 +18,8 @@ Error expectations: `!domain` is §17.3's kind for a primitive outside its
 domain (÷0, a shape mismatch, ∞ − ∞). `!type` and `!syntax` are formation
 errors (§17.9). `!illegal`, `!unminted`, `!unresolved` and `!deferred` are the
 lattice saying no: the family does not admit the vowel or final, no syllable
-is minted at the cell, the ⚠ cell's design is open, or the ㅢ row (D35).
+is minted at the cell, the ⚠ cell's design is open, or the ㅢ row, unassigned
+since D129.
 
 ## Decisions this table rests on
 
@@ -51,7 +52,7 @@ is minted at the cell, the ⚠ cell's design is open, or the ㅢ row (D35).
 | L1 | `딛 [1, 2]` | `!illegal` | SPEC | §3.2 reduce ㅣ "—" | scalars can't reduce |
 | L2 | `돋 [1, 2]` | `!illegal` | SPEC | §3.2 reduce ㅗ "—" | |
 | L3 | `둑 [1, 2] [3, 4]` | `!unminted` | DECIDED | D54 | only the inner product 둗 is minted on ㅜ |
-| L4 | `듿 [1, 2]` | `!deferred` | SPEC | §3.2 ⚠6, D35 | the ㅢ row is out of v0 |
+| L4 | `듿 [1, 2]` | `!deferred` | DECIDED | D129.4 | ㅢ is unassigned; rank is the combinator `F'k` |
 | L5 | `닷 [1, 2]` | `!unminted` | SPEC | §3.3 reduce table, ㅅ "—" | "use ㅓ vowel for other direction" |
 | L6 | `닾 [1, 2]` | `!unminted` | SPEC | D42 | displaced: write 닫 (닢 x) |
 | L7 | `랒 [1, 2]` | `!unminted` | SPEC | §3.3 scan table, ㅈ "—" | |
@@ -122,7 +123,7 @@ is minted at the cell, the ⚠ cell's design is open, or the ㅢ row (D35).
 | --- | --- | --- | --- | --- | --- |
 | F1 | `닫 [0.5, 0.25, 0.125]` | `0.875` | SPEC | §3.3 | |
 | F2 | `닫 [0.1, 0.2, 0.3]` | `0.6` | DECIDED | D45.1 | a left fold rounding at each step gives 0.6000000000000001 |
-| F3 | `닫 [10000000000000000.0, 1.0, -10000000000000000.0]` | `1.0` | DECIDED | D45.1 | tracker #40's example: step-by-step rounding gives 0.0 |
+| F3 | `닫 [10000000000000000.0, 1.0, -10000000000000000.0]` | `1.0` | DECIDED | D45.1 | Design queue #40's example: step-by-step rounding gives 0.0 |
 | F4 | `닫 [0.3, 0.2, 0.1]` | `0.6` | DECIDED | D45.1 | the same sum in any order |
 | F5 | `당 [1.0, 2.0, 3.0, 4.0]` | `2.5` | SPEC | §3.3 (당 = mean), §6.12 | |
 | F6 | `당 [1, 2, 3, 4]` | `2.5` | DECIDED | D45.5 | the mean of Ints is a Float |

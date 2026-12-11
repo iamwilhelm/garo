@@ -15,7 +15,7 @@ is [0, 1, …, 9]. The parameter is a count or a shape. Statuses are as in
 2. **A fill has no axis pattern**, so ones, zeros, the identity and the
    geometric sequence are minted on ㅡ only (principle 4: one cell per
    meaning that differs).
-3. **틍 (random) is unminted, and randomness enters as data** (tracker #55). A
+3. **틍 (random) is unminted, and randomness enters as data** (Design queue #55). A
    random result is not a function of the ground state, which D30 requires of
    every value (principle 5). By the boundary doctrine (principle 28),
    anything from outside the program's clock, randomness included, arrives

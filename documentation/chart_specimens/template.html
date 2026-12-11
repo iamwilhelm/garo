@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garo chart specimens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;900&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, but in Garo's own riso-zine voice: a specimen book for a notation still being made
+   IDEA a type specimen sheet: each chart is set once, with its syllable, its spelling and its proof print
+   PICTURE the visual table itself, as a periodic table to pick from, then the printed specimens
+   COLOUR Garo's paper #f7f6f1 and ink #1b1b40, riso blue leads the marks, fluorescent pink second, orange and green for more series; one print in both themes
+   TYPE Bagel Fat One for the title and section names, Gothic A1 for Hangul and spellings, Work Sans to read
+   LAYOUT title and the three-slot key across the top; then two galleries in auto-fit columns; one column on a phone */
+:root{color-scheme:light;--paper:#f7f6f1;--card:#ffffff;--ink:#1b1b40;--mute:#55557a;--blue:#0078bf;--blue-ink:#005a91;--pink:#ff48b0;--pink-ink:#b8146f;--orange:#ff7a1a;--orange-ink:#b14d00;--green:#00a95c;--green-ink:#00703c;--rule:rgba(27,27,64,.14);--round:"Bagel Fat One","Gothic A1",sans-serif;--read:"Gothic A1","Work Sans",system-ui,sans-serif;--body:"Work Sans","Gothic A1",system-ui,sans-serif}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(36px,5vw,52px)/1.05 var(--round);letter-spacing:-.01em;margin:0 0 12px;color:var(--ink);text-shadow:-3px -3px 0 rgba(255,72,176,.55),3px 3px 0 rgba(0,120,191,.45)}
+h2{font:400 clamp(28px,3.4vw,40px)/1.05 var(--round);color:var(--pink);margin:0 0 6px}
+.lede{max-width:68ch;margin:0 0 6px}
+.small{font-size:14px;color:var(--mute);margin:0}
+.key{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);margin-top:22px}
+.key i{font-style:normal;color:var(--mute);font-size:13px}
+.key .aid{font-size:13px;color:var(--mute);margin:8px 0 0}
+.marks li.ch .j{color:var(--orange-ink)}
+.key h3{font:700 14px/1.2 var(--read);margin:0 0 8px;color:var(--mute)}
+.key h3 b{color:var(--ink);font-size:16px}
+.key ul{list-style:none;margin:0;padding:0}
+.marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.marks li{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px 6px 6px;display:grid;justify-items:center;gap:2px;font-size:14px}
+.marks .j{font:900 34px/1 var(--read);color:var(--blue)}
+.marks svg{width:40px;height:40px}
+.rows li{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:baseline;padding:4px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rows .j{font:900 22px/1 var(--read);color:var(--pink-ink)}
+.outside{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px;font-size:15px}
+.outside p{margin:0}
+.outside code,.idiom{font:700 15px/1.45 var(--read)}
+.outside code{background:rgba(0,120,191,.09);padding:1px 5px;border-radius:3px}
+nav.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+nav.jump a{font:600 15px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center}
+nav.jump a:hover{background:var(--ink);color:var(--paper)}
+nav.jump a:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.sec{border-top:3px solid var(--ink)}
+.sec .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:18px}
+.sec .head p{margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h3{font:600 18px/1.2 var(--body);margin:4px 0 0}
+.syl{font:900 40px/1 var(--read);color:var(--blue);display:grid;justify-items:end;flex:none}
+.aty .syl{color:var(--pink-ink)}
+.syl small{font:500 13px/1.3 var(--body);color:var(--mute)}
+.step{margin:0;font-size:14px;color:var(--mute);border-left:3px solid var(--orange);padding-left:8px}
+.idiom{display:block;background:rgba(0,120,191,.08);border-radius:4px;padding:6px 9px;overflow-wrap:anywhere;color:var(--ink)}
+.slots{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.slots b{font:900 15px var(--read);color:var(--ink);margin-right:3px}
+.draw svg{display:block;width:100%;height:auto;overflow:visible}
+.note{margin:0;font-size:15px;margin-top:auto}
+.term{margin:6px 0 0;background:var(--ink);color:#e9e8ff;border-radius:6px;padding:16px 14px;font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-x:auto}
+/* marks inside every drawing */
+svg text{font-family:var(--body)}
+.lb,.tk,.vl{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.lb{font-size:12px;fill:var(--ink)}
+.tk{font-size:11px;fill:var(--mute)}
+.vl{font-size:12px;font-weight:600;fill:var(--ink)}
+.cell{font-size:12px;font-weight:600;fill:#fff}
+.keytx{font:700 17px var(--body);fill:var(--blue)}
+.c1{fill:var(--blue)}.c2{fill:var(--pink)}.c3{fill:var(--orange)}.c4{fill:var(--green)}
+.ov{fill-opacity:.82;mix-blend-mode:multiply}
+.s1,.s2,.s3,.s4,.ax,.gr,.mid,.lk,.rib{fill:none}
+.s1{stroke:var(--blue);stroke-width:2}.s2{stroke:var(--pink);stroke-width:2}.s3{stroke:var(--orange);stroke-width:2}.s4{stroke:var(--green);stroke-width:2}
+.thick{stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.mid.thick{stroke-width:4}
+.f1{fill:var(--blue-ink)}.f2{fill:var(--pink-ink)}.f3{fill:var(--orange-ink)}.f4{fill:var(--green-ink)}
+.ax{stroke:var(--ink);stroke-width:1}
+.gr{stroke:var(--rule);stroke-width:1}
+.mid{stroke:var(--mute);stroke-width:1.2}
+.dash{stroke-dasharray:4 4}
+.lk{stroke:var(--ink);stroke-width:1.5}
+.nd{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.ink{fill:var(--ink)}
+.sep{stroke:var(--card);stroke-width:2}
+.rib{stroke:var(--blue);stroke-opacity:.32;mix-blend-mode:multiply}
+.miss{fill:var(--pink);fill-opacity:.12}
+footer{font-size:14px;color:var(--mute)}
+.card:target{outline:3px solid var(--pink);outline-offset:3px}
+.o3{fill-opacity:.3}.o6{fill-opacity:.6}
+.kit{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+.lattice{border-collapse:separate;border-spacing:4px;font-family:var(--read)}
+.lattice th{font:700 14px var(--read);color:var(--blue-ink);white-space:nowrap}
+.lattice thead th{text-align:center;padding-bottom:4px}
+.lattice .k{font-family:var(--read)}
+.lattice thead .k{display:block;font-size:21px;color:var(--pink)}
+.lattice thead small{font:500 12px var(--body);color:var(--mute)}
+.lattice tbody th{text-align:right;padding-right:8px}
+.lattice tbody th .k{color:var(--pink);font-size:18px}
+.lattice td{width:50px;height:50px;text-align:center;font:700 23px/1 var(--read);cursor:pointer}
+.lattice td.g0,.sw.g0{background:#d6e9f5;color:var(--blue-ink)}
+.lattice td.g1,.sw.g1{background:#ffd9ee;color:var(--pink-ink)}
+.lattice td.g2,.sw.g2{background:#d2efe0;color:#00733e}
+.lattice td.g3,.sw.g3{background:#ffe2cc;color:#b84d00}
+.lattice td.off{background:transparent;color:#c3c3cf;cursor:default}
+.lattice td:not(.off):hover,.lattice td.on{background:var(--pink);color:#fff}
+.lattice td:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.pick{background:var(--card);padding:16px 18px;border-top:4px solid var(--blue);position:sticky;top:16px}
+.pick p{margin:0 0 8px}
+.pick .k{font:900 20px var(--read);color:var(--pink-ink)}
+.pick .p-head{font-weight:600}
+.pick .read{color:var(--mute);font-size:15px}
+.ops{list-style:none;margin:0;padding:0}
+.ops li{display:grid;grid-template-columns:1.6em minmax(0,1fr);column-gap:12px;padding:7px 0;border-top:1px solid var(--rule)}
+.ops .s{font:900 28px/1.1 var(--read);color:var(--blue);grid-row:span 2}
+.ops .g{font-size:15px}
+.ops .g i{font-style:normal;color:var(--mute);font-size:13px}
+.ops .u{font-size:13px;color:var(--mute)}
+.ops .u a{color:var(--blue-ink)}
+.groups{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.free{max-width:76ch}
+@media(max-width:960px){.kit{grid-template-columns:minmax(0,1fr)}.pick{position:static}}
+@media(max-width:860px){.key{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.key{grid-template-columns:minmax(0,1fr)}.syl{font-size:34px}.card{padding:12px}.lattice{border-spacing:3px}.lattice td{width:38px;height:38px;font-size:19px}.lattice thead .k{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Garo charts, drawn from the visual table</h1>
+<p class="lede">Garo’s <b>visual table</b>: a second periodic table, whose syllables describe pictures instead of computing values. A syllable with a mark initial draws one layer of a chart. Its vowel says how the data’s structure becomes the picture’s structure, and its final adjusts the marks. A syllable with the initial ㅉ sets a channel, such as color or size, on a layer. Below are the table itself, then {{NTYP}} familiar charts and {{NATY}} unusual ones, each spelled in it and printed.</p>
+<p class="small">The design is spec §10A, in packages/garo/documentation/spec.md, which marks each part as decided, proposed or kept. Much of what is drawn here is still proposed: which consonant draws which mark, which vowel and initial pairs have a meaning, and every view operator’s name. The data is sample data, and the drawings are computed from it.</p>
+<div class="key">
+<section class="mk"><h3><b>Initial</b> · six marks and the channel family, from the seven reserved consonants</h3><ul class="marks">{{MARKS}}</ul></section>
+<section><h3><b>Vowel</b> · the same meanings as in the computing table</h3><ul class="rows">{{VOWELS}}</ul></section>
+<section><h3><b>Final on a mark</b> · how marks adjust; never data work</h3><ul class="rows">{{FINALS}}</ul></section>
+<section><h3><b>Final on ㅉ</b> · which channel</h3><ul class="rows">{{CHANNELS}}</ul><p class="aid">The vowel lines the values up with the marks: ㅣ one value for all, ㅡ one per mark, ㅏ one row’s worth, ㅓ one column’s worth, ㅐ by key, ㅔ by group. The Korean words only explain why each final was picked. Meaning comes from the slots, as in the computing table.</p></section>
+</div>
+<div class="outside">
+<p><b>Channels</b> are ㅉ syllables set in front of a layer. In <code>쯫 c.region 쯬 c.pop 쑤 c.income c.life</code>, 쯫 colors each point and 쯬 sizes it. The final says which channel. The vowel lines the values up with the marks, by the computing table’s rule for a list parameter: <code>갇 [10, 20] m</code> runs the list along each row. Set on joined layers, a channel fills every layer that has not set its own.</p>
+<p><b>Layering</b> joins layers on shared axes: <code>(A) &amp; B</code>. A syllable’s data runs to the end of the line, so every layer but the last needs parentheses. The symbol is a placeholder.</p>
+<p><b>View operators</b> act on a whole chart, after its layers are joined, and take everything to their right. Coordinates and scales: <code>Flip</code>, <code>Polar</code>, <code>Log</code>. Guides: <code>Bare</code>. Panels: <code>Facet</code>. Diagram layouts: <code>Layered</code>, <code>Sankey</code>. Names are placeholders. There is no arc mark: an arc is a rect under <code>Polar</code>.</p>
+<p><b>Groups</b> come from a partition: <code>p := 첮 long.product long</code>, then <code>long.amount[p]</code>. Under ㅔ a mark draws one series per group on one chart, so long data needs no pivot, and the partition’s keys name the series. <code>Facet</code> gives each group its own panel instead. A layer with no groups is drawn in every panel.</p>
+<p><b>Why scales are not finals:</b> every layer shares the chart’s axes. A per-layer log scale would let one layer say log and another say linear on the same axis. <code>Log</code> names the axis by what it measures, not by direction, so it commutes with <code>Flip</code>. Where both axes measure, as in a scatter plot, which one <code>Log</code> means is still open. Small multiples are a view operator for the same reason: every layer must agree on which panel it is in.</p>
+<p><b>Step 1</b> lines are data work in Garo as it exists today. Drawing never sums, counts or sorts.</p>
+</div>
+<nav class="jump" aria-label="Sections"><a href="#visual-table">The visual table</a><a href="#typical">Typical charts ({{NTYP}})</a><a href="#atypical">Unusual charts ({{NATY}})</a></nav>
+</div>
+</header>
+<section class="band sec" id="visual-table">
+<div class="wrap">
+<div class="head"><h2>The visual table</h2><p>Six marks and the channel family down the side, the computing table’s nine vowels across the top. A tinted square means the pair has a meaning, as spec §10A.6 proposes: {{NSYL}} syllables in all. Pick one to see its syllables, with every final it takes, and the specimens that use them.</p></div>
+<div class="kit">
+<div class="scroll"><table id="vt" class="lattice">{{VTABLE}}</table></div>
+<div id="vt-pick" class="pick" aria-live="polite"></div>
+</div>
+<ul class="groups">{{VGROUPS}}</ul>
+<p class="small free">Still free for drawing: the vowel ㅢ, the twelve compound vowels (ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ), the final ㄲ, the eleven cluster finals (ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ), and the quality finals ㄱ ㄴ ㄹ ㅁ ㅅ, which no mark uses yet.</p>
+</div>
+</section>
+<section class="band sec" id="typical">
+<div class="wrap">
+<div class="head"><h2>Typical</h2><p>The charts and diagrams people reach for every day. Most are one syllable and its data.</p></div>
+<div class="grid">{{TYPICAL}}</div>
+</div>
+</section>
+<section class="band sec" id="atypical">
+<div class="wrap">
+<div class="head"><h2>Unusual</h2><p>Charts that test the table: layers of two or three marks, computed shapes, diagrams without a layout engine, and one renderer that is not SVG.</p></div>
+<div class="grid">{{ATYPICAL}}</div>
+</div>
+</section>
+<footer class="band"><div class="wrap"><p>Garo’s visual table as spec §10A describes it, 4 December 2026. The survey it starts from is visual_grammar_survey.md, beside this folder. This page is generated: edit generate.py or template.html, then run <code>python3 generate.py</code> here.</p></div></footer>
+<script type="application/json" id="vt-data">{{VDATA}}</script>
+<script>
+{
+  /* The visual table: picking a live cell shows its syllables, as the front page's kit does. */
+  const panels = JSON.parse(document.getElementById('vt-data').textContent);
+  const table = document.getElementById('vt');
+  const pick = document.getElementById('vt-pick');
+  const show = (cell) => {
+    table.querySelectorAll('td.on').forEach((c) => c.classList.remove('on'));
+    cell.classList.add('on');
+    pick.innerHTML = panels[cell.dataset.k] || '';
+  };
+  const onPick = (e) => {
+    const cell = e.target.closest('td[data-k]');
+    if (cell) show(cell);
+  };
+  table.addEventListener('click', onPick);
+  table.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(e); }
+  });
+  const first = table.querySelector('td[data-k="ㄸㅐ"]');
+  if (first) show(first);
+}
+</script>
+</body>
+</html>

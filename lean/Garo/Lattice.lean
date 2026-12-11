@@ -21,6 +21,7 @@ inductive Family where
   deriving Repr, BEq, DecidableEq, Inhabited
 
 inductive Vowel where
+  -- `ranked` names the ㅢ slot, unassigned since D129: rank is the combinator F'k.
   | elem | whole | trailing | leading | outer | inner | keyed | grouped | ranked
   deriving Repr, BEq, DecidableEq, Inhabited
 

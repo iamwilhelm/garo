@@ -12,7 +12,8 @@ The kinds split in two:
 - The lattice saying no. `illegal`: the family does not admit this vowel or
   final (§3.2's "—"). `unminted`: the cell could exist but no syllable has
   been minted there (retired, or "empty until earned"). `unresolved`: a ⚠
-  cell whose design is still open. `deferred`: the ㅢ row (D35).
+  cell whose design is still open. `deferred`: the ㅢ row, unassigned since D129
+  closed it as "ranked"; what it means is open.
   `unimplemented`: the spec defines it, this interpreter does not yet.
 -/
 namespace Garo

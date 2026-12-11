@@ -35,7 +35,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     | none => .minted .bare
     | some .flip | some .index | some .absence => .refused .unminted "D56: the grouped form exists for the aggregation finals only"
     | some _ => .minted .complete
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   | .whole | .trailing | .leading =>
     match q with
     | none => .minted .bare

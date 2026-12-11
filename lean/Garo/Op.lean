@@ -6,7 +6,7 @@ A function operand, as a family sees it.
 
 NOTE: an open syllable (a bare form, or lift) takes a function glued on its
 left (§3.4, D14): a primitive (`+다`), a block (`{x - y}다`), a named or
-derived function (`(긱 0)`, `×~`). The families never see syntax: the
+derived function (`(긱 0)`, `×|`). The families never see syntax: the
 evaluator turns each operand into an `Op` with its monadic and dyadic
 meanings, so a family's code is plain semantics over values.
 
@@ -20,10 +20,27 @@ a primitive that has a quality-final twin IS that final (D45): `+다` is 닫,
 -/
 namespace Garo
 
+/-- How many arguments a function takes when its form fixes the count (D8):
+swap, a two-name block and a two-data syllable take two; self, a one-name block
+and a one-data syllable take one. -/
+inductive Takes where
+  | one | two
+  deriving BEq, Repr
+
+/-- A fixed argument count, and what a call with the other count says. -/
+structure Fixed where
+  takes : Takes
+  refusal : String
+
 structure Op where
   /-- How the operand is written, for messages. -/
   label : String
   prim : Option Prim := none
+  /-- The argument count the operand's form fixes, if it fixes one. A syllable
+  checks it against what its term gives the operand before reading any data
+  (§5.12, D131), so `(+|)다 [1]` fails as `(+|)다 [1, 2]` does. A primitive
+  is checked by its own guards and leaves this empty. -/
+  fixed : Option Fixed := none
   monadD : Datum → R Datum
   dyadD : Datum → Datum → R Datum
 
@@ -37,7 +54,7 @@ def Op.dyad (f : Op) (x y : Value) : R Value := do
 def Op.ofPrim (p : Prim) : Op where
   label := p.symbol
   prim := some p
-  monadD _ := fail .typeErr s!"{p.symbol} is dyadic here: Garo's math symbols have no monadic meaning (use {p.symbol}~ for x {p.symbol} x)"
+  monadD _ := fail .typeErr s!"{p.symbol} is dyadic here: Garo's math symbols have no monadic meaning (use {p.symbol}| for x {p.symbol} x)"
   dyadD a b := do
     pure (.arr (← pointwise p (← a.asArray p.symbol) (← b.asArray p.symbol)))
 

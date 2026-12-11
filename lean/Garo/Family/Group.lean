@@ -35,7 +35,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
   | .outer | .inner => .refused .illegal "§3.2: group with ㅗ or ㅜ is invalid"
   | .keyed => .refused .unminted "D56: grouping by a key in hand is 첮 itself (principle 16)"
   | .trailing | .grouped => .refused .unminted "§3.2 marks this group cell niche: empty until earned"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
 
 open Core Term
 

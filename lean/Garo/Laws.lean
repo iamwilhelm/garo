@@ -489,11 +489,11 @@ def laws : List Law :=
           && sameRun s!"담 (쟂 `k {a} {b}).left" (rows s!"잼 `k {a} {b}")
           && sameRun (rows s!"잰 `k {a} {b}") (rows s!"잭 `k {b} {a}")
           && sameRun s!"담 (좀 {a} (Table \{w: {litInts kb}})).v" s!"{ka.length * kb.length}") },
-    { name := "D58 combinators: (닫 ÷ 담) x = 당 x, (긱 0).닫 x = 닫 (긱 0 x), a (+ @ ×~) b = (a × a) + b × b"
+    { name := "D58 combinators: (닫 ÷ 담) x = 당 x, (긱 0).닫 x = 닫 (긱 0 x), a (+ @ ×|) b = (a × a) + b × b"
       cases := (vs.zip vs.reverse).map fun (a, b) =>
         let (la, lb) := (litInts a, litInts b)
         (la, sameRun s!"(닫 ÷ 담) {la}" s!"당 {la}" && sameRun s!"(긱 0).닫 {la}" s!"닫 (긱 0 {la})"
-          && (a.length != b.length || sameRun s!"{la} (+ @ ×~) {lb}" s!"({la} × {la}) + {lb} × {lb}")) },
+          && (a.length != b.length || sameRun s!"{la} (+ @ ×|) {lb}" s!"({la} × {la}) + {lb} × {lb}")) },
     -- Mean is idempotent for Ints only: a doubled Float sum can overflow to
     -- ∞ (x = [2¹⁰²³]), so 당 (x ++ x) is not 당 x for every Float array.
     { name := "§6.1 idempotence: 닥 (x ++ x) = 닥 x and 단 likewise, Ints and Floats; 당 likewise, Ints"

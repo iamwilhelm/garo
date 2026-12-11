@@ -65,7 +65,7 @@ def loadExprs : IO (List String) := do
     for f in files do
       if f.path.extension == some "md" then
         let rows := parseExamples (← IO.FS.readFile f.path)
-        exprs := exprs ++ (rows.filter fun r => r.status != "FIXTURE" && !isEnumDecl r.expr).map (·.expr)
+        exprs := exprs ++ (rows.filter fun r => r.status != "FIXTURE" && !isEnumDecl r.expr && !isFnStatement r.expr).map (·.expr)
     return exprs
   catch _ => return []
 

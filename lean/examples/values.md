@@ -11,7 +11,7 @@ that consumes them, and the decisions that pin them. Statuses are as in
    not exist. A text is atomic: equality and order (by code point), and
    concatenation as its sum (§5.5's `t : Add | Concat`). Taking a text apart
    into characters, and the pattern predicates, wait for their own design
-   (tracker #59).
+   (Design queue #59).
 2. **Dates are built by functions, not literals** (D72). `2026-11-27` already
    reads as two subtractions, so a date is `Date (2026, 11, 27)` and a span of
    days is `Days 30`. A date is a day count on the proleptic Gregorian
@@ -52,7 +52,7 @@ that consumes them, and the decisions that pin them. Statuses are as in
    kind (`` `domain `` is the one this interpreter raises); `k` is a `Kind`,
    which is non-exhaustive, so dispatch over it needs an else arm. Type and
    syntax errors are formation errors (§17.9) and pass through. `?` modifies
-   the function atom after it, as `~` does the one before. A Result holds an
+   the function atom after it, as `~` and `|` do the one before. A Result holds an
    array, of any shape.
 
 ## T. Text

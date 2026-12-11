@@ -300,7 +300,7 @@ def Guard.check (g : Guard) (a : Args) : R Unit := do
         fail .typeErr s!"{keys.ty.name} keys and {p.ty.name} values: no implicit conversion (D45)"
   | .unaryOperand =>
     if let some p := (← a.operand).prim then
-      fail .typeErr s!"{p.symbol} is dyadic here: Garo's math symbols have no monadic meaning (use {p.symbol}~ for x {p.symbol} x)"
+      fail .typeErr s!"{p.symbol} is dyadic here: Garo's math symbols have no monadic meaning (use {p.symbol}| for x {p.symbol} x)"
   | .comparisonOperand =>
     if let some p := (← a.operand).prim then
       unless p == .lt || p == .gt do fail .typeErr "a sort's operand compares: it must return a Bool (D48.4)"
@@ -401,6 +401,52 @@ def emptyGroupAggregate (a : Args) (f : Fold) (d : Datum) : R (Option Datum) := 
     pure (some (.table { cols := ("key", p.keys) :: t.cols.map fun (n, c) => (n, empty c (agg.outTy c.ty)) }))
   | _ => pure none
 
+/-- A bare fold or scan of an array of rank 2 or more by a function that is
+not a primitive (D129.2): it travels along the vowel's axis, and each step
+hands the function the whole slice there, everything but that axis. The
+function's own rank cuts the slice down (D129.3): `F'0` sees numbers. `none`
+when the lane kernel applies. A primitive works number by number, so whole
+slices would give the same result, and it keeps the lane kernel the fold
+proofs are about. -/
+def sliceFold (op? : Option Op) (u : Units) (body : Term) (d : Datum) : R (Option Datum) := do
+  let some op := op? | return none
+  if op.prim.isSome then return none
+  let .lanes v := u | return none
+  let .agg .operand r .unit := body | return none
+  let .arr x := d | return none
+  if x.rank < 2 || !(r == .all || r == .prefix) then return none
+  let axis ← match v with
+    | .trailing => pure (x.rank - 1)
+    | .leading => pure 0
+    | _ => return none
+  let n := x.rank
+  -- The traveled axis first: its items are the slices, in order.
+  let toFront := axis :: (List.range n).filter (· != axis)
+  let y := permute x toFront
+  let slices := (List.range (y.shape.headD 0)).map y.item
+  let sliceShape := y.shape.drop 1
+  let step (acc s : Value) : R Value := do
+    (← op.dyadD (.arr acc) (.arr s)).asArray s!"{op.label}'s result"
+  match r, slices with
+  -- No slice to start from: absent in every place a slice has, as each empty
+  -- lane is absent under the lane kernel (D45.3).
+  | .all, [] =>
+    pure (some (.arr { shape := sliceShape, ty := x.ty, typed := x.typed,
+                       elems := List.replicate (prodNat sliceShape) .absent }))
+  | .all, s :: rest => pure (some (.arr (← rest.foldlM step s)))
+  | _, [] => pure (some d)
+  | _, s :: rest =>
+    let mut acc := s
+    let mut accs : Array Value := #[s]
+    for t in rest do
+      acc ← step acc t
+      unless acc.shape == sliceShape do
+        fail .typeErr s!"a scan's function keeps a slice's shape, so each running value can take the slice's place: {op.label} gave shape {acc.shape} on slices of shape {sliceShape} (D129)"
+      accs := accs.push acc
+    -- Each running value back in its slice's place.
+    let back := (List.range n).map fun i => toFront.findIdx (· == i)
+    pure (some (.arr (permute (← stack accs.toList) back)))
+
 partial def eval (env : Env) : Term → R Datum
   | .data i =>
     match env.args.data[i]? with
@@ -437,6 +483,7 @@ partial def eval (env : Env) : Term → R Datum
         pure (if p.typed then .table { t with cols := t.cols.map fun (n, c) =>
           (n, if c.typed then c else { c.coerceTo p.ty with typed := true }) } else d)
       | _, _ => pure d
+    if let some r ← sliceFold env.args.op u body d then return r
     -- A unit function's type restriction holds before any unit runs, so a
     -- typed empty array is checked too (D108): flip takes numbers,
     -- durations and Bools, and normalize numbers.
@@ -674,7 +721,29 @@ partial def eval (env : Env) : Term → R Datum
   | .require g body => do g.check env.args; eval env body
   | .refuse kind why => fail kind why
 
-/-- Run a cell's term on a syllable's arguments. -/
-def run (t : Term) (a : Args) : R Datum := eval { args := a } t
+/-- How many arguments a term gives its function operand, read without running
+it: one for `F(u)`; two for `F(u, w)`, a fold or a sort by F, a θ-join and a
+pivot by F; `none` when it never calls the operand. No minted term calls it both
+ways (all of cells.txt, 2026-12-10), so the first call found answers. -/
+partial def Term.operandGets : Term → Option Takes
+  | .call1 _ => some .one
+  | .call2 _ _ | .thetaJoin _ _ | .agg .operand _ _ | .grade .operand _ | .pivot .operand _ _ => some .two
+  | .data _ | .param | .unit | .other | .groupKey | .refuse _ _ => none
+  | .agg _ _ s | .ufn _ s | .axes _ _ s | .iota s | .constant _ s | .identity s | .powersSeed s
+  | .grade _ s | .whereTrue s | .partition _ s | .oneBool s | .require _ s => s.operandGets
+  | .each _ a b | .gather _ a b | .pointwise _ a b | .replicate a b | .fill a b | .withinSd a b
+  | .concat _ a b | .positions _ a _ b | .groupsOf a b | .lookup a b | .memberOf a b | .bins a b
+  | .crossJoin a b | .zipRows _ a b | .setOp _ a b | .pivot _ a b | .unpivot a b =>
+    a.operandGets <|> b.operandGets
+  | .pairs _ a b c | .joinOnKey _ a b c => a.operandGets <|> b.operandGets <|> c.operandGets
+
+/-- Run a cell's term on a syllable's arguments. An operand whose form fixes
+its argument count meets what the term gives it before any data is read
+(§5.12, D131): `(+|)다 [1]` fails as `(+|)다 [1, 2]` does. -/
+def run (t : Term) (a : Args) : R Datum := do
+  if let some { takes, refusal } := a.op.bind (·.fixed) then
+    if let some gets := t.operandGets then
+      unless gets == takes do fail .typeErr refusal
+  eval { args := a } t
 
 end Garo.Core

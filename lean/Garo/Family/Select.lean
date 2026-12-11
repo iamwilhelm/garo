@@ -49,7 +49,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     | some .cardinality => .minted { params := 1, data := 2 }
     | some _ => .refused .unminted "D56, D75: keyed select is the bare form `F내 k d`, or membership, `냄 p k d`"
   | .grouped => if q.isNone then .minted .bare else .refused .unminted "D56: grouped select is the bare form, `F네 g`"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
 
 open Core Term
 

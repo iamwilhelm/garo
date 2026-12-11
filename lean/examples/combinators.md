@@ -1,7 +1,7 @@
 # Combinators (§4), as far as the families' examples need them
 
-The families take function operands (§3.4). Besides primitives, blocks and
-`f~` (D46.7), the spec's own examples use `@` (over), `.` (compose), trains,
+The families take function operands (§3.4). Besides primitives, blocks,
+`f~` and `f|` (D46.7, D131), the spec's own examples use `@` (over), `.` (compose), trains,
 and a syllable with its parameters as a function. Statuses are as in
 `reduce-scan.md`.
 
@@ -16,6 +16,32 @@ and a syllable with its parameters as a function. Statuses are as in
    a longer train nests from the right).
 3. **Parentheses holding only functions are a function**; anything else in
    them makes them an expression, so `(닫 [1, 2])` is still 3.
+
+## S. Swap and self (D131)
+
+`~` swaps two arguments and `|` gives one argument to both sides; each takes a
+fixed number of arguments (D8), and a call with the other count is an error.
+
+| id | expression | expected | status | source | note |
+| --- | --- | --- | --- | --- | --- |
+| S1 | `3 -~ 10` | `7` | DECIDED | D131.1 | swap: 10 - 3 |
+| S2 | `4 ÷~ 닫 [2, 4, 6]` | `3.0` | SPEC | §4.3 | the longer argument stays on the right: 12 ÷ 4 |
+| S3 | `×\| 4` | `16` | DECIDED | D131.2 | self: 4 × 4 |
+| S4 | `+\|기 [1, 2, 3]` | `[2, 4, 6]` | SPEC | §4.3 | map double |
+| S5 | `×~ 4` | `!type` | DECIDED | D131.4 | swap takes two arguments; the error names `×\|` |
+| S6 | `3 ×\| 4` | `!type` | DECIDED | D131.4 | self takes one argument; the error names `×~` |
+| S7 | `3 -~~ 10` | `-7` | DECIDED | D131.5 | swapping twice gives - back: 3 - 10 |
+| S8 | `× \| 4` | `!syntax` | DECIDED | D131.3 | a mark is glued to its function |
+| S9 | `+\|'0 [1, 2]` | `[2, 4]` | DECIDED | D131.3, D129 | self stacks with a rank mark |
+| S10 | `(+~)박 [1, 2] [3, 4]` | `[4, 6]` | DECIDED | D131.3, D53 | a swapped operand gets two arguments from the lift |
+| S11 | `+'0\| [1, 2]` | `[2, 4]` | DECIDED | D131.3, D129 | the rank mark, then self |
+| S12 | `(+\|)다 [1]` | `!type` | DECIDED | D131.4, §5.12 | a fold gives two arguments: refused before the data, though one item needs no step |
+| S13 | `(+\|)다 []` | `!type` | DECIDED | D131.4, §5.12 | and with nothing to fold |
+| S14 | `-~기 []` | `!type` | DECIDED | D131.4, §5.12 | a map gives one argument: refused with nothing mapped |
+| S15 | `{p ⇒ p}다 [1]` | `!type` | DECIDED | D8, §5.12 | a one-name block takes one argument, so a fold refuses it before the data |
+| S16 | `{a, b ⇒ a + b}기 []` | `!type` | DECIDED | D8, §5.12 | a two-name block takes two, so a map refuses it |
+| S17 | `(닫)다 [1]` | `!type` | DECIDED | D8, §5.12 | a one-data syllable takes one argument |
+| S18 | `{a, b ⇒ a + b}다 [1, 2, 3]` | `6` | DECIDED | D8 | a two-name block folds |
 
 ## F. Fixtures
 
@@ -33,7 +59,7 @@ and a syllable with its parameters as a function. Statuses are as in
 | C3 | `(닫 ÷ 담) [1, 2, 3, 4]` | `2.5` | SPEC | §4.5 (`Avg = (닫 ÷ 담)`), §4.3 (fork) | |
 | C4 | `(긱 0).닫 [-1, 2, 3]` | `5` | SPEC | §5.6 (`(긱 0).닫`) | clamp, then sum |
 | C5 | `(깃 닫) [1, 2]` | `-3` | DECIDED | D58.2 | an atop |
-| C6 | `3 (+ @ ×~) 4` | `25` | DECIDED | D58.2 | 3² + 4² |
+| C6 | `3 (+ @ ×\|) 4` | `25` | DECIDED | D58.2, D131 | 3² + 4² |
 | C7 | `(닫 [1, 2])` | `3` | DECIDED | D58.3 | a value in parentheses |
 | C8 | `[1, 2] (+고) [10, 20]` | `[[11, 21], [12, 22]]` | DECIDED | D58.1 | a derived dyadic function, written infix |
 | C9 | `(깊 0) [1, `none]` | `[1, 0]` | DECIDED | D58.1 | |
@@ -91,8 +117,8 @@ written in brackets; parentheses only group (D111).
 | W18 | `망 (2, 2) [1, 2, 3, 4]` | `!syntax` | DECIDED | D111 | parentheses only group |
 | W19 | `망[2, 2] [1, 2, 3, 4]` | `[[1, 2], [3, 4]]` | DECIDED | D111, D112 | an array parameter, glued |
 | W21 | `(맛).닫가 [[1, -2], [-3, 4]]` | `!type` | DECIDED | D112 | a dot continues the word whatever heads it: ((맛).닫)가, as W9 |
-| W22 | `닫.곧~ [1, 2]` | `6` | DECIDED | D112, §4.3 | `~` modifies the step before it: sum, then 곧 with the sum on both sides |
+| W22 | `닫.곧\| [1, 2]` | `6` | DECIDED | D112, D131 | `\|` modifies the step before it: sum, then 곧 with the sum on both sides |
 | W23 | `깃.+다 [1, 2]` | `-3` | DECIDED | D112 | after a dot, a symbol glued to an open syllable is its operand: negate, then reduce by + |
 | W24 | `긷0.5깃 [1, 2]` | `[-1.5, -2.5]` | DECIDED | D112 | a decimal parameter glued in a word: add 0.5, then negate |
-| W25 | `굳~깃 [1, 2]` | `[-2, -4]` | DECIDED | D112, §4.3 | a ~ on the first step of a word: x + x item by item, then negate |
-| W26 | `굳~ [1, 2]` | `[2, 4]` | DECIDED | D112, §4.3 | a flipped syllable at the start of a line is a function, as `(굳~)` |
+| W25 | `굳\|깃 [1, 2]` | `[-2, -4]` | DECIDED | D112, D131 | a \| on the first step of a word: x + x item by item, then negate |
+| W26 | `굳\| [1, 2]` | `[2, 4]` | DECIDED | D112, D131 | a syllable marked with self at the start of a line is a function, as `(굳\|)` |

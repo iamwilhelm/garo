@@ -29,7 +29,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     match q with
     | some .greater | some .lesser => .minted .complete
     | _ => .refused .unminted "D56: sorting within groups is 섹 (descending) or 센 (ascending)"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   | .keyed =>
     match q with
     | none => .minted .bareDyadic

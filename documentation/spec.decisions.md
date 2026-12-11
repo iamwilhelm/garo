@@ -4,6 +4,10 @@ This document records the design alternatives we considered and why we chose or 
 each one. It's a companion to `spec.md` — the spec says *what*, this says *why not the
 other things*.
 
+"Tracker #N" and "design-conflicts #N" below mean item #N of the slate-and-sprite doc
+"Design queue" (Garo binder), which took in the tracker `design-conflicts.md` and the spec's
+§19 on 2026-12-10.
+
 ---
 
 ## D1: What do the three syllable slots encode?
@@ -101,6 +105,8 @@ was arbitrary.
 
 **The question**: BQN's compositional power comes from combinators (∘, ⊸, ⟜, trains). Where
 should these appear in Garo?
+
+*(Amended by D131, 2026-12-10: `~` swaps two arguments and only swaps, and self is `|`.)*
 
 ### Chosen: Three ASCII symbols + trains, outside the syllable system
 
@@ -427,6 +433,9 @@ clause in a useful way. Trains fill this gap for function-level composition.
 
 **The question**: How does Garo determine whether a function takes one argument or two?
 
+*(Amended 2026-12-10: every function takes a fixed number of arguments, and the vowel, not
+the context, picks the related form. See the amendment at the end of D8.)*
+
 ### Chosen: Positional context (like BQN), with Korean particles as explicit override
 
 - **Monadic**: prefix syllable operator with one argument: `닫 x`
@@ -443,6 +452,78 @@ at argument binding — if the positional rules are insufficient, particles make
 
 **Why rejected**: Would require doubling the operator vocabulary or adding arity markers.
 The whole point of syllable density is packing meaning into few characters.
+
+### Amendment, 2026-12-10: every function takes a fixed number of arguments
+
+**Status**: DECIDED (founder, 2026-12-10: "I'm willing to give up 14.6 if it's a valid
+reason"; "yes, amend D8 and §14.6"). Supersedes the Chosen rule above and reverses its
+rejection of explicit arity. Spec: §14.6, §14.7.
+
+1. **Each function takes a fixed number of arguments, and context never changes it.** Each
+   syllable has one form in §18. On 2026-12-10, 181 of the 258 syllables took one data
+   argument, 69 took two, and the 8 generate syllables took only a parameter. Primitives are
+   dyadic (§3.3, §5.12), and trains are monadic (§4.5).
+2. **The vowel picks the related form.** Where APL gives one glyph a one-argument and a
+   two-argument meaning, Garo gives the second meaning a neighboring syllable whose vowel
+   names how the two relate: `닫 x` sums, and `댇 key x` sums per key. This is the doubling
+   of vocabulary the rejected option above was said to cost, and the lattice pays for it:
+   most of its cells are unused, so there is no shortage of syllables to economize.
+3. **Two-argument syllables are written before their arguments,** `골 x y`, never `x 골 y`,
+   which the interpreter refuses. Primitives and named functions sit between their
+   arguments (`A + B`, `day Scale [10, 20]`). Each argument of a syllable is a whole value, so
+   a first argument that starts with a syllable runs to the end of the line: `골 (턷4) 턷4`,
+   not `골 턷4 턷4`.
+4. **What the Chosen rule got wrong.** It said context decides arity and that dyadic
+   functions sit between their arguments, with `x 조+ y` as its example. No syllable was ever
+   minted with both arities, two-argument syllables were always prefix, and 조 was never
+   minted. The rule described APL and BQN, not Garo.
+5. **Open: the combinator `~`** keeps both forms: `F~ x` is `F(x, x)`, and `x F~ y` is
+   `y F x` (§4.1), as APL's `⍨` does. Whether it splits into two combinators is open.
+   *Closed by D131 (2026-12-10): `~` swaps two arguments, and `|` copies one to both sides.*
+6. **How we got here.** A survey of the 258 syllables found none with two forms, which
+   contradicted §14.6. The founder then asked whether Conor Hoekstra was right that
+   ambivalence, one symbol with both a one-argument and a two-argument meaning, is APL's
+   biggest mistake ("7 Years of Array Programming (and APL's Biggest Mistake)", code_report,
+   2026-12-09). The sources below found his history accurate and the confusion he describes
+   real, and found that abolishing ambivalence outright is a minority view among array
+   language designers. For Garo, the reason ambivalence existed never applied.
+7. **Influences:**
+   - **Falkoff and Iverson, "The Design of APL" (1973), "The character set":** the 88-symbol
+     typewriter keyboard "fostered two innovations which greatly increased the utility of the
+     88 symbols: the systematic use of most function symbols to represent both a dyadic and a
+     monadic function, as suggested in conventional notation by the double use of the minus
+     sign ...; and the use of composite characters formed by typing one symbol over another."
+     Source: jsoftware.com/papers/APLDesign1.htm.
+   - **Iverson, "Notation as a Tool of Thought" (1979):** "A significant economy of symbols,
+     as opposed to economy of functions, is attained by allowing any symbol to represent both
+     a monadic function ... and a dyadic function", and "Because the two functions
+     represented may, as in the case of the minus sign, be related, the burden of remembering
+     symbols is eased." Source: jsoftware.com/papers/tot1.htm.
+   - **Iverson, "The Role of Operators in APL":** ambivalent operators "lead to an excessive
+     use of parentheses", so APL kept its operators at a fixed valence. Source:
+     jsoftware.com/papers/APLOperators1.htm.
+   - **Marshall Lochbaum, BQN's designer.** "Primitive overloading": "Newer or infrequent
+     users can easily misinterpret which case applies and get stuck", and in a language not
+     tied to glyphs, "I'd definitely recommend splitting up primitives where the meanings
+     don't fit together." "Problems with BQN" lists pairs "only paired for their glyphs and
+     not for any other reason", among them ↕ (range and windows). He keeps related pairs such
+     as negate and subtract: "two views of the same idea." Sources:
+     mlochbaum.github.io/BQN/commentary/overload.html and problems.html.
+   - **Conor Hoekstra:** "this was a fine design choice if it's 1966, but in 2026 it is a
+     mistake to be trying to fit two different definitions into a single glyph." He cites
+     BQN's ↕ and his own mix-up of Dyalog's histogram and count.
+   - **Uiua** gives every function a fixed arity: "Because functions always take the same
+     number of arguments, we can actually rearrange associative operations" (its tutorial,
+     quoted in uiua-lang/uiua issue #1078). Uiua is stack-based, where a function must declare
+     how many values it takes. Fix APL (Jacob Lockwood, 2025) follows it, per Conor.
+   - **Disagreeing:** Adám Brudzewsky (Dyalog) calls ambivalent compositions "actually
+     useful" (Array Cast episode 84, Tacit #6). BQN, J and k keep ambivalence.
+8. **Alternatives weighed:**
+   - **Build the Chosen rule, arity from context:** it gives one syllable two meanings, an
+     economy APL needed and Garo's lattice does not, and it brings back the confusion
+     Lochbaum describes.
+   - **Allow only related pairs, Lochbaum's rule:** Garo already puts the related form on a
+     neighboring syllable, so a second meaning on the same syllable would add nothing.
 
 ---
 
@@ -2020,7 +2101,9 @@ Constellation cycles are illegal PERMANENTLY, self-reference included — no
 asterisk on D31's compile-time acyclicity. Recursion lives at the EXPRESSION
 layer as a convergence operator: `Converge step seed` (placeholder stdlib
 name; surface — word vs glyph vs @-family combinator — deferred to its own
-session with §4/§18; verifier rule applies if it ever gets a syllable).
+session with §4/§18; verifier rule applies if it ever gets a syllable). *(Founder,
+2026-12-08: not a word; convergence is to be an idiom of a power combinator, as APL's
+`f⍣≡`, D129.7.)*
 Semantics: Kleene iteration — seed, step, repeat until the value stops
 changing — inside ONE declaration's body, invisible to the graph. Array-
 lineage precedent: APL's power-to-convergence ⍣≡ (fixpoint as combinator,
@@ -2264,7 +2347,8 @@ One ruling clears all 14 ⚠ cells: the entire ㅢ row is OUT of v0 and §18 is
 built without it. The §8 (einops/multi-axis) session decides between a
 ranked vowel row and a rank combinator (APL ⍤ / J "n) — rank polymorphism
 (§5.2) may make the row redundant. No ㅢ syllable may be minted until that
-session; both options stay open.
+session; both options stay open. *(Closed by D129.4, 2026-12-08: ㅢ does not mean ranked;
+rank is the combinator `F'k`.)*
 
 Applied: §2.2, §5.1, §5.7, §7.4 (에/에서 rows), §7.11, §3.2 ⚠ item 6, §19
 (SnS + mirror).
@@ -2650,7 +2734,7 @@ then covers pad-fill compositionally) FLAGGED to §8 by name. Generate: 틒
 
 **Still open in #39 (discussion owed):** 샞 bins mint; Converge = word
 ruling; Latin-stdlib naming ruling; (future thread: scan/local ergonomics
-after binding patterns).
+after binding patterns). *(Converge: ruled by D129.7, not a word.)*
 
 ## D43: Fold order — left, for both reduce and scan (U1)
 
@@ -5049,3 +5133,1255 @@ math-like where the input is on the right"). Spec: §4.2, §4.6, §7.7. Amends D
 4. **Parameters take no pipe:** `긱0.깃` is a word, not 깃 of 0.
 5. **Rejected:** a separate `|>`, which would mark data flow apart from composition at the
    cost of a second "then" symbol.
+
+## D114: Charts are described as data, by a second table of syllables
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "there's like another
+periodic table for visual descriptions and mapping data to that visual description"; "the
+result is some sort of like declarative description of this visual element. It's not like an
+SVG or a PNG"; "a bar chart actually wouldn't just be one character, it would be composed",
+"that might be where the idioms come in"; "an intermediate representation of some sorts so
+that we can use any number of rendering engines"; "Maybe there's like a space of jammos that
+we can reserve for visuals"). Spec: §10A.1.
+
+1. **A second table.** Garo gets operators whose result describes a picture: the **visual
+   table**. Its syllables use jamo the computing table leaves free.
+2. **The result is a description, not an image.** It is a declarative value that a program
+   can inspect and transform. Renderers draw it: ASCII in a terminal, SVG in a browser, or a
+   hand-off to Vega-Lite, Mermaid or Graphviz.
+3. **Charts are composed.** No syllable names a whole chart. The parts that make a bar chart
+   also make a bar-and-line chart or sibling bars. Common charts are idioms: known phrases
+   built from the parts.
+4. **Not decided:** the shape of the description. §10A.1 proposes two levels, a semantic spec
+   and a scene table with one row per mark.
+5. **Rejected:** rendering straight to SVG or PNG, which would tie Garo to one renderer and
+   leave the picture opaque to Garo's own operators.
+
+## D115: A mark syllable's initial picks the mark; its final adjusts, and never computes
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "having the initial represent
+the mark is a good first guess"; "why can't the unaspirated vowel also mean one series per
+row?"; "I like some of the meanings like additive is stacked and normalize a stack to 100%
+... things like count seem redundant. And like I don't want to do any data manipulation in
+the visual rendering of the data"). Spec: §10A.2, §10A.4, §10A.5, §10A.6.
+
+1. **The initial picks the mark**, from the consonants D11 reserved (ㄲ ㄸ ㅃ ㅆ ㅉ ㅋ ㅍ).
+2. **The vowel keeps its computing meaning** (D63). ㅏ on a line draws one series per row, as
+   ㅏ on an aggregate gives one result per row.
+3. **The final adjusts the marks.** It keeps its quality's meaning where one fits: ㄷ
+   (additive) stacks, and ㅇ (normalized) stacks to 100%.
+4. **Drawing never computes.** Sums, counts, bins and ranks are data work, done in Garo before
+   the chart. So the cardinality final ㅁ (count) has no visual meaning.
+5. **Not decided:** which consonant draws which mark (§10A.5 proposes ㅆ point, ㅋ text, ㄲ line,
+   ㅍ rule, ㄸ rect, ㅃ area); ㅈ for siblings side by side; ㅍ for a series connected across
+   absent values; and which vowel and initial pairs have a meaning (§10A.6).
+6. **Rejected:** one or two "draw" initials with the mark on a compound vowel; a vowel of its
+   own to mark a syllable as visual; and a count final.
+
+## D116: ㅉ syllables set channels; there is no arc mark
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "yes adopt it"). Spec:
+§10A.3, §10A.5, §10A.7. Amended by D118.
+
+1. **ㅉ is the channel family.** A ㅉ syllable takes one parameter, then a layer, and gives
+   back the layer with a channel set. Its data is everything to its right, so channels stack
+   in front of a layer: `쯫 c.region 쯬 c.pop 쑤 c.income c.life`.
+2. **The final names the channel:** ㅊ color, ㅋ size, ㅌ opacity, ㅎ shape, ㅆ texture,
+   ㅂ angle. None is a quality final, so none clashes with a computing meaning. The Korean
+   words beside them (칠 chil, "paint"; 크기 keugi, "size") help pick a letter only (D39).
+3. **Why six:** they are Bertin's visual variables after position, with transparency added.
+   Position comes from the mark; lightness is part of color; label text is the text mark's
+   data; stroke width is size on a line.
+4. **No arc mark.** An arc is a rect under `Polar`, so a pie is `Polar 뜽 os.name os.share`.
+   ㅉ was the arc's initial before this decision.
+5. **Costs:** at the end of a syllable ㅊ ㅌ ㅎ ㅆ all sound like t, so 찣 찥 찧 찠 are all
+   jjit. And six of the seven simple free finals go to channels.
+6. **Rejected:** channels as particle phrases (`c.pop를 크기로`), since the expression grammar
+   has no particles (§7, D18); channels in sentence syntax (founder: "I'm not a huge fan of
+   it"), which cannot define an idiom; Korean words as glyphs, such as 색 for color (D39);
+   and modifiers glued onto an idiom, since gluing forms a syllable and is defined only for
+   Hangul open syllables.
+
+## D117: Log scale and Flip belong to the whole chart
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "move log scale to the chart
+level with the coordinate systems"; "Keep Flip for now"). Spec: §10A.2, §10A.9.
+
+1. **`Log` is a view operator**, beside `Flip` and `Polar`. It applies to the whole chart.
+2. **The rule behind it:** what every layer must agree on belongs to the chart. Layers share
+   axes, a coordinate system, guides and panels. A per-layer setting would let two layers
+   disagree about one axis.
+3. **`Flip` stays a name for now.** It is not respelled as 맛 (mat, transpose).
+4. **Rejected:** a log final ㄹ (multiplicative) on each layer.
+
+## D118: A channel's vowel follows the list-parameter rule
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "Yes, fix the page"). Spec:
+§10A.7. Amends D116.
+
+1. **The vowel says how a channel's values line up with the marks**, by D106's rule for a
+   list parameter, as the interpreter's signatures give it.
+2. **The readings:** ㅣ a single value, which every mark gets; ㅡ one value per mark, shaped
+   like the data; ㅏ one row's worth, repeated down every row; ㅓ one column's worth, repeated
+   across every column; ㅐ a key → value table; ㅔ one value per group.
+3. **Precedent:** `갇 [10, 20] m` adds the list along each row, and `걷 [10, 20] m` down each
+   column. So `짳 colors` gives entry j to every mark in column j.
+4. **Rejected:** the first reading, where the vowel said which marks share one value (ㅏ each
+   row, ㅡ a fixed style). It contradicted D106.
+
+## D119: Under ㅔ a mark overlays one series per group; Facet makes panels
+
+**Date**: 2026-12-04. **Status**: DECIDED (founder, 2026-12-04: "Yes, try it"). Spec:
+§10A.6, §10A.8, §10A.9.
+
+1. **ㅔ overlays.** Under ㅔ a mark draws one series per group, on one chart. The groups come
+   from a partition, as in the computing table: `p := 첮 long.product long`, then
+   `께 long.month[p] long.amount[p]`.
+2. **Why:** query results usually arrive long, one row per observation. Reading groups lets
+   them be drawn with no pivot. The partition's keys name the series, which gives the legend.
+3. **Small multiples are a view operator.** `Facet` gives each group its own panel, by D117's
+   rule: every layer must agree on which panel it is in.
+4. **Rejected:** ㅔ as one small chart per group, on a layer.
+
+## D120: `=` names a value; `:=` marks a source, whose versions come from outside
+
+**Date**: 2026-12-05. **Status**: DECIDED (founder, 2026-12-05: "when it comes to
+incrementality, that is actually an implementation question that shouldn't reach the user";
+"the equal sign is setting an alias just like in Haskell, so it's basically immutable within
+a scope"; "whatever variable has a [:=] assigned to it, it actually has a version history, and
+so it's not really being updated in place conceptually"; "it should be at the sources you
+expect to change"; "we acknowledge with :equal that this is part of the interface to the
+outside world, or the imperative shell. And so the equal follows all the way to a sink").
+Spec: §2.3, §2.4, §10, §10.1, §10.6. Amends D25.6 and D28.
+
+1. **Incrementality never reaches the user.** What a program states is which names change.
+   How the engine keeps everything else current is its own business: the fusion laws, §6.10's
+   incrementalization laws, or a DBSP-style engine where those run out. D30's contract stands:
+   a name's value is its formula evaluated on the current versions of the sources.
+2. **`=` names a value.** `total = 닫 amounts` makes `total` another name for `닫 amounts`, as
+   in Haskell: one definition per name in its scope, never set again. The scope is the whole
+   program for now. Substitution holds: wherever `total` appears, `닫 amounts` could stand.
+3. **`:=` marks a source.** A source is where the program meets the outside world, its
+   imperative shell: a spreadsheet cell, user input, a feed. A source has a history of
+   versions, so conceptually nothing is updated in place, whatever the engine does underneath.
+   A `:=` line works out its right side at that moment and stores the result as the name's
+   next version, so `amounts := 즘 amounts [250]` appends. Only sources change. A formula
+   reads a source's current version, so every formula is the value algebra applied at each
+   moment (D29), and stays pure.
+4. **Change follows `=` to the sinks.** An alias of a name that changes, changes. After
+   `amounts := [120, 80]` and `total = 닫 amounts` (200), the line `amounts := 즘 amounts [250]`
+   makes `total` 450. Nothing between the source and the sink marks this; it is what
+   substitution means.
+5. **A step is one write.** Each `:=` line is a step: the spec's epoch (§10.6). Every `=`
+   name sees a step whole, all the new versions or none, so no formula shows a mix of old and
+   new inputs (§10.1's glitch freedom).
+6. **The model is unchanged; its spelling moves.** `:=` names are D28's ground tables, now of
+   any type; `=` names are the derived signals; the `:=` lines are D25.6's ordered script.
+   What moves is the choice between 이다 (maintained) and 한다 (run once): a name no longer
+   picks one. A value wanted once is either shown, which is a sink, or kept, which is a write
+   to a source.
+7. **Not decided:** reading a source's earlier versions; what a source holds before its first
+   `:=` line runs (D34 leaves no state uninitialized, and a ground table starts empty, but a
+   source of type Int has no empty value); setting several sources in one step;
+   how `=` as a binding lives beside `=` as equality (proposed: at the start of a line, a name
+   followed by `=` binds, as `enum Q = …` does, and equality there takes parentheses);
+   whether the REPL may redefine an `=` name, which edits the program rather than taking a
+   step; scopes; watching an output, which belongs to the effects design; and what the
+   sentence layer is for, now that it neither names values nor picks when they are evaluated.
+   Four more belong to the effects design (founder, 2026-12-05: leave them open):
+   - **What counts as a version.** Is setting a source to the value it already holds a new
+     version? May anything skip versions when writes arrive faster than the graph settles?
+     Only a reader of past versions, a watcher or an error could tell.
+   - **Which row is the same row.** When a new version inserts a row above the one a live view
+     has selected, the view must know which row in the new version is the one it held.
+     Values need no row identity; a sink that keeps state does.
+   - **The clock.** Anything that reads the current time reads a source that changes on its
+     own. Where the time enters, and how often that source steps, are open; randomness
+     already enters as data (D51.3). *(Answered by D126, 2026-12-07.)*
+   - **Input that comes back from a sink.** A text box shows a name and, when typed into,
+     sets it: a round trip through the outside world.
+8. **The interpreter lags.** Its REPL and examples bind with `:=`, store a value, and update
+   nothing that depends on it. They move to `=` when the interpreter implements this decision.
+9. **Rejected:** `:=` at the sinks, marking where incrementality is wanted (a sink changes
+   because its sources do, so the mark says nothing); and `:=` as a formula that follows its
+   inputs (it would behave as `=`, and `amounts := 즘 amounts [250]` would be a cycle, which
+   D32 forbids).
+
+## D121: Garo describes what an outside system should hold; drivers make it so
+
+**Date**: 2026-12-05. **Status**: DECIDED (founder, 2026-12-05: "This is basically like an FX
+system or like in Haskell, where the execution system is the thing that executes on the I/O
+and the pure core is giving you the description of what you need"; "presumably this FX
+system is relatively small and simple so we can be done without errors. So I think that's
+the right move"). Spec: §10.1, §10.7. Amends D29 (outbound effects were the script's job).
+
+1. **Garo never performs an effect.** A value sent to an outside system describes the state
+   that system should be in. A **driver**, outside Garo, makes the system match, as Haskell's
+   runtime runs the IO action a pure program describes. Charts already work this way (D114:
+   a chart is a description, and renderers draw it).
+2. **Three kinds of sink**, by what the sink allows when the value changes:
+   - **Replace:** the sink shows the latest version, and skipping versions does no harm. A
+     terminal view, a file, a status light.
+   - **Reconcile:** the driver patches only what differs between the old version and the
+     new, and leaves the sink's own state alone. The DOM keeps its focus and scroll position;
+     a chart keeps its zoom; a mirror table in another database keeps its unchanged rows.
+   - **Act once:** the driver acts once for each new key, and a key that leaves undoes
+     nothing. An email, a payment, a post. If `reminders` holds one row per overdue order,
+     the driver sends one email per new order id; when order 17 is paid and leaves, nothing is
+     unsent, and a driver that restarts does not send it twice, because it keeps the keys it
+     has acted on (the outbox pattern).
+3. **What the outside system knows comes back as a source.** Delivery status, a chart's zoom
+   level and typed text reach the program as `:=` sources (D120) that the driver writes. So
+   "which reminders bounced" is a formula over a source, and a retry policy is data.
+4. **A driver holds its last good state while its value is an error.** It never reads an
+   error as an empty desired state: a reconcile driver mirroring `customers` would otherwise
+   delete every row of the mirror.
+5. **Drivers stay small.** The logic lives in the pure core, where the laws and the type rule
+   check it; a driver only translates a description into calls, so it is small enough to get
+   right.
+6. **Not decided:** where drivers come from, written in Garo or supplied by the host, as
+   chart renderers are; how a program says which sink a value goes to; row identity, which
+   reconcile and act-once both need (D120.7); and what counts as a version (D120.7), which
+   decides whether an act-once driver may miss a key that appears and leaves between two
+   steps it sees.
+7. **Rejected:** effectful functions inside formulas, which would break the purity every law
+   rests on (D28); and running an action whenever a value changes (React's `useEffect`), which
+   observes states between writes (D25, CRH-0032).
+
+## D122: A source is replace or append, and the program says which
+
+**Date**: 2026-12-05. **Status**: DECIDED (founder, 2026-12-05: "I think the two-state solution
+is best because you want the hint from the user to annotate whether they think how the data
+is going to be used, whether it's going to be basically like replaced or if it's going to be
+appended to"; "even if it was [device specific], we'd probably want to abstract it out to the
+few kinds, and we'd be right back where we started"; "a good compromise to let the user drive
+a little bit of stick without it being completely automatic"). Spec: §10.8. Answers most of
+D120.7's "what counts as a version".
+
+1. **Two kinds of source**, mirroring D121's sinks:
+   - **Replace:** the outside reports what it holds now, such as a text box's contents, the
+     current time or a window's size. Each report is a new version, and only the latest
+     matters: skipping versions does no harm, and a version equal to the last changes nothing.
+     *(Amended by D125, 2026-12-06: replace is now called state; it also offers its value one
+     step back to triggers, and the engine may skip only the writes no formula can observe.)*
+   - **Append:** the outside reports what happened, such as clicks, received messages or placed
+     orders. Each event is a new row in a log that only grows. Two clicks are two rows, even
+     when they land in one step (D29: a doorbell rung twice is not rung once).
+2. **The program declares the kind.** The kind says how the data will be used, and the engine
+   cannot know whether a skipped version is harmless. A device-specific kind would be
+   abstracted back to these two.
+3. **What follows:**
+   - An interactive state machine is a fold over an append source, Elm's architecture.
+     Appending one event gives update(old state, event) for any update function, so the fold
+     is incremental by construction.
+   - A request is an idiom, not a kind: a row for an act-once sink (D121), whose answer comes
+     back as a row in an append source, keyed by the request. A formula picks the answer to
+     the current request, so a late answer to an old one is read by nothing; there is no
+     flattening policy to choose.
+   - Values that change together, such as a width and a height, are one replace source
+     holding a record, so most steps set one source.
+   - A log grows without bound. The engine can discard rows only when every formula reads
+     the log through a fold.
+4. **Not decided:** the syntax that declares a kind; a source's first version (proposed: the
+   first `:=` line gives version 0, `` `none `` under an `Option` type when no real starting
+   value exists, and a log starts empty); whether a log replaces the reserved trigger kind
+   (D25: 하자마자, 마다) and a way to read earlier versions (D120.7), since a log keeps what a
+   trigger and a history would need; keys on table sources, where a row's identity would
+   start; how often the clock steps; and the text box that is both a sink and a source.
+   *(The clock: answered by D126, 2026-12-07.)*
+5. **Rejected:**
+   - **Every source a log:** one mechanism with history always kept, but it cannot say that
+     skipping is harmless, so a mouse reporting 60 times a second adds 216,000 rows an hour
+     that the engine may not drop.
+   - **Every source state:** two clicks in one step would collapse unless the driver counted
+     them, which puts logic in drivers that D121.5 keeps small.
+   - **A third kind mirroring an outside table:** it means what replace means; what it adds is
+     a key, which any table source could carry.
+   - **Streams as values in expressions** (Rx): D29's rejection, for the reasons Rx's users
+     met: hot and cold streams with one type, a flattening policy to choose for every nested
+     stream, subscriptions to dispose of, glitches from push order, no current value, and an
+     error that ends a stream for good.
+
+## D123: A source's declaration gives its first version, which may be absent
+
+**Date**: 2026-12-05. **Status**: DECIDED (founder, 2026-12-05: "there are some instances where
+a starting value does make sense"; "you should be able to set an initial value for a source.
+Sometimes it doesn't make sense until an actual value comes in. So you should be able to put
+a [none] in there as well. So let's do that"). Spec: §10.8. Settles the first-version item of
+D120.7 and D122.4; extends D34's epoch 0 to sources of any type.
+
+1. **A source's first `:=` line gives its version 0**, so no source is ever uninitialized
+   (D34). Where a real starting value exists, the program writes it: `query := ""`,
+   `clicks := 0`.
+2. **Where none exists until the outside reports, the first version is `` `none ``**, and the
+   source's type is `Option t`: `price := `none` until the feed reports. Absence then flows
+   through every formula that reads the source, cell by cell and through aggregates, until a
+   formula decides what it means with 깊, 닢 or Require (§17.5). It is never bottom: an
+   absent source is an expected state, and its readers are not in error.
+3. **An append source starts empty**, since an empty log is true: nothing has happened yet.
+4. **A source that starts absent states its type**, since `` `none `` alone has none yet
+   (D108). The syntax is open, with the syntax that declares a source's kind (D122.4).
+5. **The type does not change over time.** `price` stays `Option Float` after the feed
+   reports, so a formula that needs a plain number keeps its deciding word.
+6. **Rejected:** a bottom value, which would put every reader in error at every startup; and
+   the type's zero or identity (Go's zero values), since a number has several identities (0
+   for +, 1 for ×), a date has none, and a default looks like a real reading (D25.2).
+7. **Not adopted yet:** a source the first step waits for, which could be plain `t` at the cost
+   that nothing computes until it reports. It waits for a program that needs it.
+
+## D124: A function may declare one item, and a call runs it once per item of a stack
+
+**Date**: 2026-12-06. **Status**: DECIDED (founder, 2026-12-06: "the design of option [two]
+works for me"; "let's go with it record it"). Spec: §5.2.1. Answers the cascade question
+raised under D122 (code written about one instance, run over a log) and closes the trap in
+§5.2.1's example inside declared functions. After J's verb rank: Iverson's "Rationalized
+APL" (1983), from Whitney's suggestion at APL82 (Iverson, "A Personal View of APL", 1991).
+
+*Interpreter (2026-12-08): implemented with D129 and D130; `lean/examples/rank.md` pins the
+call rule, including strict matching for two arguments. The total over two boxes' sides is 175
+(60 + 115); this record and §5.2.1 said 235 until the implementation caught it.*
+
+1. **A function may declare what one item of each argument looks like:** a shape (`[3] Float`,
+   one order's three sides) or a record type (one row of a table). A call lines the item up
+   with the right end of the argument's shape. What is left over on the left is the stack,
+   and the function runs once for each position in it; the results keep the stack's shape.
+   An argument smaller than one item is a type error. With `Size` declared on `[3] Float`:
+   `Size [30, 20, 10]` runs once; a (2, 3) argument runs twice and gives two sizes; a
+   (7, 2, 3) argument runs 14 times and gives a 7 × 2 array. *(Amended by D129.5,
+   2026-12-08: an item fixes a rank, not a length, so `Size`'s item is one vector of any
+   length: `{듣 x}'1`, or `[1] Float` in a signature line.)*
+2. **Inside the function, its parameter is exactly one item,** so every vowel counts in one
+   item. `듣` inside `Size` sums one order's sides even when `Size` is called on many orders,
+   where `듣` written inline over the same array would sum them all. This is the uniform
+   extension rule Iverson gave every function in "A Dictionary of APL" (1987).
+3. **A function that declares nothing treats its whole argument as one item,** as every
+   function does today (founder: "undeclared functions see their whole argument ... I agree
+   with that"). Existing code is unchanged.
+4. **With several arguments, each declares its own item, and the leftovers must match
+   strictly:** equal leftovers pair up item by item; an argument with no leftover is reused
+   for every item of the other's stack, as a single value is reused today (D45.9, which this
+   generalizes from one value to one item); any other mismatch is a `domain` error (D45.8).
+   Founder: "I'd also take the strict rule because it costs less. We're not sure and we can
+   always loosen it later." J's prefix agreement, where one leftover need only begin the
+   other, is not adopted.
+5. **Declare the functions you reuse; wrap one-off blocks with `가`** (founder: "the sensible
+   split seems okay. Let's go with that"). The two agree when combined: `Size가 m` hands
+   `Size` one row at a time, which is exactly one item.
+6. **A function meant to work at any rank stays undeclared,** by construction; the wrap
+   applies it per row at a call site when needed.
+7. **Rejected: guessing the item.** `{듣 x.dims}` type-checks on one order and on a whole
+   table, with different answers. Iverson's "the minimum possible rank is preferred", used as
+   an inference default, would pick one order, silently wrong when a total over the table was
+   meant. A guess reverses the trap rather than removing it.
+8. **Consequences.** A per-item function is row-local by its declaration, so the engine may
+   compute a new row of an append source alone and keep the earlier results (D30, D122).
+   Switching a source from replace to append changes no call to a declared function. One
+   context stays: the per-item view exists only inside a function, under its parameter's
+   name, while a column's name still means the whole column. Refusing `듣` on a rank-1 array,
+   the other way to close the trap, is not adopted; it is revisited if the trap shows up in
+   inline formulas.
+9. **Lineage: what APL got wrong, and how J fixed it.**
+   - **APL\360.** Scalar functions (`+`, which works number by number) extend to arrays of any
+     rank by one general rule, scalar extension. Every other function had its own rules:
+     "no corresponding general rules exist for the remaining so-called mixed functions"
+     (Iverson, "Rationalized APL", 1983). Reduction `+/` acts on the last axis; any other
+     axis needs the bracket axis operator, `+/[k] A`. Bernecky, who implemented SHARP APL,
+     on the brackets (comp.lang.apl, 1991-04-29): "The brackets do not conform to the syntax
+     of functions (verbs), nor of operators ... The SEMANTICS of bracket axis notation is
+     NOT defined", meaning each function gave them its own meaning; and "If you do not know
+     the definition of f (it might be user-defined!), you cannot tell anything about the
+     action of brackets."
+   - **The fix, 1978–1990.** Function rank first appears in Iverson's "Operators and
+     Functions" (IBM RC7091, 1978-04-26, §6), per Hui. At or on the way to APL82 in
+     Heidelberg (1982-07), Arthur Whitney suggested cells and a rank operator, showing that
+     `+/[I] A` "could be neatly handled by a rank operator, as in `+/"I A`" (Iverson, "A
+     Personal View of APL", 1991). "Rationalized APL" (I.P. Sharp Research Report #1,
+     1983-01-06) made rank "the most important notion needed to provide a simple and
+     systematic basis for the uniform treatment of all 'mixed' or non-scalar functions",
+     dropped the bracket operator "because of its anomalous syntax, and because its purpose
+     can be conveniently served by the rank operator", and preferred "the minimum possible
+     rank ... because it allows the simplest definition of the function". SHARP APL shipped
+     the rank operator in May 1983 (SATN 45). "A Dictionary of APL" (1987) gave every
+     primitive intrinsic ranks, so that "each function need be defined only for cells having
+     the intrinsic ranks, and the extension to higher-rank arguments is uniform for all
+     functions" (Iverson, 1991). J (1990) was built on rank from the start, since APL's
+     users kept the old forms: the brackets "would have been, were it not for The Installed
+     User Base, discarded with no regrets" (Bernecky, J chat list, 2007-12).
+   - **Hui, "Rank and Uniformity" (APL95):** rank's rules are "proper generalizations of
+     scalar extension in APL\360, with cells acting the role of scalars". D124.4 does the
+     same to D45.9. J's prefix agreement was "adopted ... as suggested by Whitney ...
+     because it best fits the emphasis on leading axes"; D124.4 declines it.
+   - **J's move to the leading axis.** J's reductions act on the first axis, where APL's act
+     on the last. The sources state the choice but not its reason. The inference recorded
+     here: rank cuts an argument into cells made of its trailing axes, so a first-axis
+     default can be aimed at any axis by choosing a rank (at rank 1, a cell's first axis is
+     the array's last), while a last-axis default always lands on the whole array's last
+     axis. Once rank existed, the first-axis default was what let rank replace the brackets.
+     Without rank, the last axis is the better default, because it is the one position
+     that stacking on the left cannot move.
+   - **What Garo takes, and what it leaves.** It takes the uniform extension rule and its
+     reach to user-defined functions (Bernecky's complaint), and an undeclared function
+     seeing its whole argument (D124.3), as J's explicit verbs default to infinite rank. It
+     leaves J's switch to the leading axis: a Garo vowel names its axis (D1), so rank need
+     not steer one, and ㅏ keeps APL's trailing convention, which already survives stacking.
+     It leaves prefix agreement (D124.4), a rank chosen at the call site, which the wrap `가`
+     covers (D124.5), and the minimum-rank rule as an inference default (D124.7).
+   - **Neighbors:** NumPy's generalized ufuncs declare a core signature such as `(n)->()`
+     and loop over the rest, and NumPy and PyTorch code writes `axis=-1` so a function keeps
+     working on a batch (counting from the end, APL's advantage). Remora gives rank
+     polymorphism static types, the family D31 places Garo in with Futhark and Dex.
+   - **Sources:** jsoftware.com/papers/RationalizedAPL1.htm, /papers/APLPersonalView1.htm,
+     /papers/rank1.htm and /papers/rank/history.htm; Bernecky's 1991 post (utzoo archive,
+     comp.lang.apl 774) and 2007 message (mail-archive.com, chat@jsoftware.com msg00335).
+10. **Alternatives weighed.**
+   - **The trailing axis alone** (APL's rule, already Garo's through ㅏ and §5.2): it costs
+     nothing, but leaves a silent trap. On one order's sides `[30, 20, 10]`, ㅏ and ㅡ
+     collapse the same single axis, so `듣` and `닫` both give 60. Stacked as two orders,
+     `닫` gives `[60, 115]` and `듣` gives 175. Three rules let the change pass unflagged:
+     rank polymorphism states no expected rank (§5.2), the vowels agree on a rank-1 array
+     (D1), and a single value spreads over any shape (D45.9), so a wrongly collapsed total
+     flows into per-row arithmetic. Kept as the base; not enough alone.
+   - **Implicit rows** (SQL's row context, JAX's `vmap`, a spreadsheet's fill-down and
+     Excel's `[@Price]`): every formula over an append source would run once per row, inline
+     formulas included. Rejected for its two contexts, where a name means one row or the
+     whole column depending on where it sits. SQL reconciles them with the GROUP BY rule,
+     HAVING, window functions (`SUM(price) OVER ()`) and correlated subqueries; Garo writes
+     the same queries with ordinary operators (`댇`, `나`, `placed.price ÷ 닫 placed.price`,
+     `랃`) because a column's name always means the whole column. That one context came
+     from D62 and D63's array view of tables, argued for consistent axes rather than against
+     SQL. §9.17.6's proposal that particles choose a row mode or an array mode per sentence
+     was two contexts as well, and was never decided.
+   - **Requiring a lift for a single value,** the third way to close the trap: rejected,
+     since `placed.price ÷ 닫 placed.price`, the share of a total, would need one.
+11. **Open:**
+   - **The syntax for declaring an item** (founder: "let's put a pin in that syntax until
+     we're ready to tackle it. But we do need to address it at some point"). Candidates: a
+     rank marker at the definition, as J's `"1`, or a type line above the definition. It is
+     likely one syntax with the open source declarations: a source's kind (D122.4) and the
+     type of a source that starts absent (D123.4). *(Answered by D129.5: `'k`, with a
+     signature line for what a number cannot say.)*
+   - **Per-item errors.** Errors are a state the whole computation enters, so one bad item
+     fails the whole call. The founder asked whether an error can be carried through per item,
+     and whether that choice belongs in the item's declaration. Candidates: `?` (Try) keeps the
+     declared item, so `?F` over a stack gives one `ok` or `err` per item; errors carried
+     per item the way absence is (D33); or the declaration chooses. A REPL that steps through a
+     pipeline might reduce the need. Undecided; it belongs with the error design (§17.6).
+   - **The call does not show that it loops.** `Size m` reads like one call. Built-in
+     operators already hide this (`placed.price × 2`); an editor or REPL that shows the
+     declaration may offset it. No remedy chosen.
+
+### How we got here
+
+The question came out of D122. Once an append source's name means its whole log, the founder
+asked whether code written about one instance needs rewriting when its source becomes a log:
+"if you write a program one way by only thinking about specific instances as a pure
+expression would you need to do a lot of refactoring if you all of sudden wanted to trigger
+it from a source". The worry was the coloring problem of stream libraries, where one stream
+forces every function that touches it to become a stream function.
+
+1. **First answer: rank polymorphism and the wrap.** Pointwise formulas lift unchanged
+   (`order.weight × 2 + 5` works on one order and on a column, §5.2), and a function of one
+   instance can be applied per row with `가`. The habit that prevents a cascade is writing
+   per-instance logic as a function and applying it where the source comes in.
+2. **The founder asked for a way to drop the wrap.** Three answers were weighed: the
+   trailing axis (APL's rule, which Garo has through ㅏ), function rank (J), and implicit
+   rows (SQL's row context, a spreadsheet's fill-down, JAX's `vmap`).
+3. **A correction on the way.** The first example summed `order.items.price`, assuming each
+   order held a list of line items. Arrays are rectangular (D45.10), so line items live in
+   their own table. The case split in two: a fixed-shape cell, which the trailing axis
+   handles, and a related table, which needs the wrap or a keyed sum (`댇`).
+4. **Implicit rows were rejected after looking at SQL.** SQL's names mean one row's value in
+   row context and every row's values inside an aggregate, and its patches follow from that
+   split: the GROUP BY rule, HAVING, window functions and correlated subqueries. Garo has
+   one context: `placed.price` is always the whole column, and one row gets its own name
+   inside a block. That came from D62 and D63, which chose the array view of a table for
+   consistent axes, not to avoid SQL's split; one context came along with them. §9.17.6's
+   proposal that each sentence choose a row mode or an array mode, never decided, would have
+   brought the two contexts back.
+5. **The silent trap was named.** On one order's sides, `듣` (ㅡ, every axis) and `닫` (ㅏ,
+   the last axis) give the same number; over a stack of orders, `듣` sums everything. A
+   surcharge rule written with `듣` then charges every order or none, with no error. Three
+   decisions make it possible together: rank polymorphism (a formula states no rank),
+   vowels that agree on a rank-1 array (D1), and a single value extending over any shape
+   (D45.9). Closing any one closes it; function rank closes the first for functions.
+6. **The leading and trailing axes, untangled.** An axis named by position is only as stable
+   as the array it is counted in. Stacking adds axes on the left, so "the last axis" is the
+   only position stacking cannot move; that is why APL's last-axis default survives
+   stacking, for one axis. Rank counts axes inside one declared item instead, which keeps
+   every axis stable. Garo's vowels name the axis directly, so Garo does not need J's switch
+   to a first-axis default; rank decides what the vowels count in.
+7. **Iverson's own rule was tried as inference and rejected** (item 7): "the minimum
+   possible rank is preferred" picks the wrong item exactly when a whole-table total was
+   meant.
+8. **The founder ruled on the costs one by one:** the syntax pinned, the sensible split
+   taken, the strict matching rule taken because it "costs less", undeclared functions
+   seeing their whole argument, per-item errors left open with the question of whether the
+   declaration should choose.
+
+### Influences
+
+Function rank comes from the APL line, through J:
+- **1978:** Iverson's IBM report "Operators and Functions" gives functions a rank (per Hui).
+- **1982:** Arthur Whitney suggests cells and a rank operator at APL82 in Heidelberg.
+  Iverson, first-hand: "Arthur showed that a reduction along any particular axis (+/[I]A)
+  could be neatly handled by a rank operator, as in +/"I A" ("A Personal View of APL", 1991).
+- **1983:** "Rationalized APL" lays out the design; SHARP APL ships the rank operator.
+- **1987:** "A Dictionary of APL" gives every primitive intrinsic ranks, so "each function
+  need be defined only for cells having the intrinsic ranks, and the extension to
+  higher-rank arguments is uniform for all functions" (Iverson, 1991).
+- **1990:** J, built on rank from the start.
+
+What APL got wrong, in its designers' words, is what D124 fixes in Garo:
+- **Axis brackets were an anomaly.** Iverson excluded them "because of its anomalous syntax,
+  and because its purpose can be conveniently served by the rank operator" (1983). Bernecky,
+  who implemented SHARP APL: "The meaning of brackets is different for EACH function to
+  which they may apply" (comp.lang.apl, 1991). Garo's vowels already avoid this: each has
+  one meaning everywhere (D1, D63).
+- **Only scalar functions had a general rule for bigger arrays.** "No corresponding general
+  rules exist for the remaining so-called mixed functions" (Iverson, 1983). Rank generalized
+  scalar extension, "with cells acting the role of scalars" (Hui, "Rank and Uniformity",
+  1996). D124.4 generalizes D45.9 the same way.
+- **Functions you wrote got nothing.** "If you do not know the definition of f (it might be
+  user-defined!), you cannot tell anything about the action of brackets in APL2. In J, by
+  contrast, it has a CLEAR and CONSISTENT definition, which applies to user-defined verbs in
+  exactly the same way as it does to primitive verbs" (Bernecky, 1991). This is the half of
+  Iverson's fix Garo lacked.
+- **The fix needed a new language.** Bernecky in 2007: axis brackets "would have been, were it
+  not for The Installed User Base, discarded with no regrets". Garo, pre-release, has no
+  installed base to keep.
+
+Why J moved its default to the first axis is not stated in these sources. The inference
+recorded in the session: rank cuts an array into cells of its trailing axes, so a
+first-axis operation can be aimed at any axis by choosing a rank, while a last-axis
+operation always hits the whole array's last axis. Once rank existed, a first-axis default
+made rank a full replacement for the brackets. NumPy's generalized ufuncs (a signature such
+as `(n)->()`) and Remora's typed rank carry the same idea.
+
+Sources: Iverson, "A Personal View of APL" (https://www.jsoftware.com/papers/APLPersonalView1.htm);
+Iverson, "Rationalized APL" (https://www.jsoftware.com/papers/RationalizedAPL1.htm); Hui,
+"Rank and Uniformity" (https://www.jsoftware.com/papers/rank1.htm); the jsoftware rank timeline
+(https://www.jsoftware.com/papers/rank/history.htm); Bernecky's 1991 post
+(https://utzoo.superglobalmegacorp.com/usenet/b217/comp/lang/apl/774.txt) and 2007 message
+(https://mail-archive.com/chat@jsoftware.com/msg00335.html).
+
+## D125: A state keeps one step back for triggers, and anything further back needs a log
+
+**Date**: 2026-12-06. **Status**: DECIDED (founder, 2026-12-06, proposing it: "source state,
+maybe we just keep two current and previous and then source log is like an append only
+thing"; accepting it: "I think this works as a final solution for Trigger. I think I'm pretty
+satisfied with it"). Spec: §10.8, §10.9. Amends D122.1's "skipping versions does no harm".
+Settles the crossing half of D25.1's trigger questions and the trigger part of D122.4.
+
+1. **The two kinds of source are called state and log** (D122's replace and append); one row
+   of a log is an event. The test between them: when a new report arrives, is the old one
+   still true? A placed order stays true after the next one arrives, so orders are a log. A
+   stock level of 12 stops being true when 8 arrives, so stock is a state. The same feed can
+   be either, by use: a cursor is a state, the points of a drawn stroke are a log.
+2. **A state offers its current value and its value one step back.** Every write to a state
+   is a step (D120: a step is one write), so one step back is the version just before, never
+   merely the last one the engine looked at. If the inventory reports 12, 8, 12, the 8 is
+   seen.
+3. **Triggers read one step back.** A crossing compares a condition now with its value one
+   step back: reorder when stock drops below 10, email when an order's status becomes
+   `shipped`. Over a log, a crossing is a fold over its rows. Acting at that moment is an
+   act-once sink (D121). The wobble D25.1 asked about, 99 → 101 → 99 → 101 across a line at
+   100, is two upward crossings, since every write is a step.
+4. **Anything further back is history, and history needs a log:** the price an hour ago, the
+   last ten readings, and remembering a moment after it has passed, such as when stock went
+   below 10 (to alert after five minutes below) or the totals as of the last click (a
+   snapshot). D30 makes a value recomputable only from the sources' contents, and D28 forbids
+   a formula writing a source, so a remembered moment must be recomputable from a log.
+   Debounce and timeouts fit within one step back, because what they remember is already a
+   log's newest row: search 300 ms after the last keystroke, alert when no heartbeat has
+   arrived for five minutes.
+5. **Skipping is an engine shortcut, not meaning.** D122.1's "skipping versions does no harm"
+   held only while no formula could see a version in between. Amended: the engine may skip a
+   state's writes only where no formula can observe the difference (D30's license). An engine
+   that processes every write conforms (D30.2). One that skips finds where it may: the few
+   built-in words that read one step back are the only place "previous" enters the language,
+   and walking the dependency graph back from each (D31) reaches every state it reads, since a
+   function reaches a source only through its arguments. Those states process every write;
+   the others may be skipped.
+6. **Limit:** no rule can see a change the outside never reported. A level polled once a
+   minute has one version per minute.
+7. **Alternatives weighed:**
+   - **Only logs can be watched:** exact, nothing hidden, but a state's name would become a
+     log, so every formula reading stock as a number would change when one crossing is added.
+   - **Watching keeps the history:** no declarations, but a crossing far downstream would
+     change how an upstream source is processed, with nothing at the source saying so.
+   - **A third kind, state whose every change counts:** the founder found it too close to a
+     log to tell apart ("one of the feelings of APIs is when two things seem kind of similar
+     but it's hard to tell how they're actually different").
+   - **Comparing with the previous step the engine took** (React's previous render, Elm):
+     whether a dip shows would depend on how often the engine stepped, which D30 forbids.
+   - **Drivers detect moments** (the inventory system reports "dropped below 10"): moves logic
+     out of the pure core and breaks D121's small drivers.
+   - **One kind of source with a depth** (a state as a log kept to two rows): state and log
+     differ in meaning, not only in depth. A repeated value is two events in a log and no
+     change in a state, and summing a log's rows can mean something where summing a state's
+     versions cannot.
+8. **Open:**
+   - **The clock:** `now` has unboundedly many versions, so how it steps and how a deadline
+     such as "300 ms after the last keystroke" is met exactly is the next question.
+     *(Answered by D126, 2026-12-07.)*
+   - **Program memory: snapshots, holds and latches.** A snapshot reads a changing value at a
+     moment and keeps it until the next moment, such as the totals as of the last click. It is
+     the bridge back from moments to values (D29's "snapshot/hold"), where a trigger goes from
+     values to moments. Under (4) it needs a log. The founder (2026-12-06): "state is a source
+     of gigantic complexity", "not a question to be decided on lightly", and "maybe state is
+     always managed through a driver". Candidates, not yet weighed:
+     - **The outside remembers (a record driver).** The program writes `shown := price` at a
+       moment. Underneath, an act-once sink (D121) records it once per moment, and the driver
+       reports its rows back as a log. The founder: "all the ceremony... should be hidden from
+       the user. I think they can mentally model it as a variable, but they should understand
+       it's going out of the system through a driver and then coming back as a source if it
+       gets read." The core never writes (D28), and recorded values survive a restart. Costs:
+       the value comes back a step late; a variable that reads its own old value
+       (`count := count + 1`) can lose an update unless the engine makes the recording the
+       very next step, which a remote store cannot promise; the moment that writes a variable
+       may not depend on that variable (checked from the text, D31); recorded values do not
+       follow a changed rule; and the act-once sink must see every step (D121.6).
+     - **The formula remembers** (Lustre's `pre`, FRP's `hold`): a formula may read its own
+       value one step back, as long as every loop passes through one. It needs no delay and
+       has no races, but a value no longer follows from the sources' contents (D30), and an
+       edit resets it.
+     - **The event remembers its moment** (Datomic's as-of): when a log row arrives, the engine
+       stamps it with the step and the states' values, and a formula can be read as of a row.
+       D28 and D30 hold unchanged, but only moments that are log rows can be remembered.
+     - **The screen remembers:** a sink's driver applies its value only at chosen moments, and
+       the program cannot read what the sink holds.
+     - **What separates them** is what a remembered value does when the program is edited or
+       restarted: it stays as recorded, it is reset, or it is recomputed.
+   - **Engine shortcuts and edits:** the skipping in (5), and any history the engine discards,
+     are judged against one program text. A later edit can ask for what was discarded, such as
+     a new crossing over writes that were skipped.
+   - **The spelling of the words that read one step back,** and whether several sources set
+     in one step (D120.7) changes what one step back means.
+
+## D126: Time is a source the engine writes only at the moments a formula can notice
+
+**Date**: 2026-12-07. **Status**: DECIDED (founder, 2026-12-07: "I think this design sounds
+great. Let's record it as D126"; on the stamps: "I think the two timestamps are present in
+the clock that would make sense. I was originally thinking of it as coming in with the data,
+but let's put it in with the clock and then the user can decide whether they want or record
+it with the data or not"). Spec: §10.10. Answers the clock in D120.7, D122.4 and D125.8.
+
+1. **`now` is a source, written by a clock driver.** A value that depends on time changes
+   only when a source is written, as every value does; that source is the clock. This is
+   D29's boundary doctrine applied to time: an outside clock enters only by writing a source.
+2. **`now` may appear only as one side of a comparison, against an expression that does not
+   mention `now`.** `now > placed + 3 days` is allowed. `now - placed` on its own, such as a
+   column of elapsed time, is refused before the program runs. This is Materialize's rule for
+   its current-time function, taken whole. *(Generalized by D127, 2026-12-07: `now` may also
+   pass through a function that declares when its result next changes.)* *(Amended by
+   D126.13: a comparison exactly equivalent to one with `now` alone on a side is rewritten.)*
+3. **The other side of each comparison is a deadline, and the engine writes the clock exactly
+   then.** In the meaning, time flows continuously. A formula sees it only through
+   comparisons, so its answer can change only at deadlines. Writing the clock at any other
+   instant would change no answer, so the engine skips those instants: D125.5's license,
+   extended from writes to instants. The engine keeps the deadlines sorted and sleeps until
+   the earliest; between deadlines nothing runs. Debounce is a deadline that moves: "send the
+   newest keystroke's text once `now ≥` its time + 300 ms", with keystrokes at 0, 120 and
+   250 ms, moves the deadline to 300, 420 and 550 ms. Every time-based value is exact, and
+   the meaning has no resolution.
+4. **Values that flow go to drivers.** The test: does the exact moment matter? If it does,
+   write a condition on `now` (3). If only a rate matters, a driver supplies it:
+   - a source's driver polls an outside system that never announces its changes (D125.6);
+   - a sink's driver animates a description such as "fill from 0 to 1 over 2 seconds", as a
+     renderer draws a chart (D114);
+   - a frame driver appends one row per frame to a log when the program itself must compute
+     each frame, as a game does. Reading a row's time is not reading `now`.
+   So a tick is a log a driver appends, never what `now` means.
+5. **Every log row carries two stamps: when it arrived and when it happened.** The engine
+   stamps the arrival from the clock. The time it happened defaults to the arrival, and a
+   driver that knows better supplies it: a carrier's driver records the delivery time the
+   carrier reports. The stamps come with the clock and are present on every row by default.
+   They sit beside the row's columns, not among them, so a whole-table operation does not
+   trip on them (two instants do not add, D72). A program that wants them in its data model
+   copies them into columns. For data made on this machine the two are equal; they differ
+   when news travels, as with a shipment delivered Wednesday and reported Friday. One clock,
+   two stamps: the two kinds of time exist only as data, never as two clocks.
+6. **Each run picks the clock's driver.** A live run uses the machine's clock. A backfill uses
+   a replay driver that feeds the logs' rows in order and moves `now` along their stamps; the
+   program and its formulas are the same. The order picks the question: in the order things
+   happened, what was true then; in the order they arrived, what was known then, which is what
+   a dashboard showed. A replay recomputes only what logs kept (D125.4), so an audit that
+   needs a state's past, such as last March's prices, needs that state declared a log.
+7. **Waiting for late data is an idiom, not a second clock.** A driver reports how far its
+   data is complete as an ordinary state. A decision that must not act on incomplete data
+   compares with it instead of `now`:
+   `orders where shipments_complete_through > placed + 3 days and no shipment yet`.
+   If "complete through" ever became standard on every log, it would be the second clock
+   rejected in (11).
+8. **Consequences:**
+   - D30 holds: a value at any instant is computed from the sources and that instant, so a
+     conformance check evaluates at a chosen time.
+   - D29's split survives: `now` is a source, so values gain no operator that mentions time.
+   - A wrong action taken on late data can be found by a formula over the stamps, such as an
+     overdue email sent for an order whose shipment happened before its deadline.
+   - The pinned candidate for program memory in which an event remembers its moment (D125.8)
+     gets cheaper, since rows already carry their arrival.
+9. **How we got here.** The question began with an overdue order. At Thursday 9:00 a value
+   changes with no write, and under D125 every write is a step, so read naively, time is a
+   source with infinitely many steps. Excel's `NOW()` shows the failure of ignoring this: it
+   updates only when something else makes the sheet recalculate.
+   - **Round 1** asked who decides when the engine looks at the clock: a fixed rate (a tick),
+     the program (alarms), or the engine (exact moments). The founder saw that alarms
+     collapse into the other two ("two is the worst of both worlds") and that two uses remain,
+     driving something at a rate and waiting for a moment: "I don't think one collapses into
+     the other or can be cut." Splitting those uses by whether the exact moment matters
+     became (4).
+   - **Round 2** stress-tested exact moments along four questions (whose time, what formulas
+     may do with it, where time-based logic lives, whether the clock is special) against a
+     base clock of 1 ms ticks, the data's own time, and time only in triggers. The data's
+     time was carried forward because of the founder's experience at Pebble, which shipped
+     smart watches: "the past couldn't be re-computed and couldn't reconstruct what happened
+     in the past."
+   - **Round 3** asked how the machine's time and the data's time coexist: the run decides,
+     each formula picks one of two clocks, or only the data's time exists. The founder chose
+     the run: "you would need to distinguish between two kinds of time, which I think for
+     most people is weird. So I think the conceptually easy thing about time is option A."
+     The founder then proposed standard event timestamps, since knowing to record them
+     "requires the sting of experience" and people "shouldn't have to invent it". That became
+     (5), with the stamps supplied by the clock and present by default.
+10. **Influences:**
+    - **Materialize's temporal filters.** `mz_now()` may appear only in WHERE or HAVING,
+      compared with an expression not containing it. Arithmetic on it is refused ("rewrite
+      the query expression to move the operation to the other side of the comparison"), and
+      a maintained view may join such comparisons only with AND. Its stated reason: "`now()`
+      changes every microsecond and `mz_now()` changes every millisecond. Allowing these
+      functions to be materialized would be resource prohibitive." Sources:
+      materialize.com/docs/sql/functions/now_and_mz_now/ and
+      materialize.com/docs/transform-data/patterns/temporal-filters/. Rules (2) and (3).
+    - **Timed automata** (Alur and Dill, "A theory of timed automata", 1994) allow clocks only
+      in comparisons with constants, which keeps their behavior finitely analyzable: the same
+      restriction, made for verification.
+    - **Google's Dataflow model** (Akidau et al., VLDB 2015, with watermarks from MillWheel,
+      VLDB 2013), carried on by Apache Beam and Flink: event time against processing time,
+      and watermarks. Rule (5)'s two stamps and rule (7)'s idiom come from it; its stance of a
+      watermark in every pipeline is rejected in (11).
+    - **Bitemporal databases**, and SQL:2011's application-time and system-versioned tables:
+      when a fact was true and when it was recorded. Rule (5)'s happened and arrived, and rule
+      (6)'s two replay orders.
+    - **Esterel's multiform time** (Berry and Gonthier, 1992): a millisecond is a signal like a
+      button press. The base-clock alternative in (11).
+    - **Elm's `Time.every`** is a tick; **Erlang's `send_after` and JavaScript's
+      `setTimeout`** are alarms.
+11. **Alternatives weighed:**
+    - **A tick as `now`**, sampled at a declared rate: every time-based value is late by up to
+      a tick, the engine works while idle, and someone must choose the rate. Kept as a log (4).
+    - **Alarms**, wake times the program requests: the condition is written twice, and an
+      alarm collapses into a tick when it repeats and into (3) when it follows a condition.
+    - **The clock as one more log**, ticking every millisecond with anything allowed: it
+      refuses nothing, but puts a resolution into every program's meaning, and a fold over
+      ticks would run 1,000 times a second with nothing in the text saying so, the kind of
+      hidden behavior D125.7 rejected.
+    - **Time only in triggers**, D29's split taken literally: an "overdue" value would need a
+      trigger and a log, and the set of time words grows toward Rx's.
+    - **Only the data's time**, with a watermark everywhere: replay always equals the live
+      run, but every driver must supply a watermark, dashboards wait when they need not, and a
+      quiet source needs the machine's clock to advance anyway.
+    - **Each formula picks one of two clocks:** both times in one program, but two clocks that
+      look alike. Kept as the idiom in (7).
+    - **The source decides its kind of time:** the same log feeds a live dashboard and a
+      decision that must wait.
+    - **Corrections instead of waiting** (retractions): collapses into (5) and (8), since a
+      formula can find a wrong action from the stamps.
+    - **Scheduling from outside Garo**, cron-style: it cannot express debounce.
+12. **Open:**
+    - **Calendar moments:** "every day at 9:00", "orders placed today", a "5 minutes ago"
+      label. They need `now` rounded down, a second rule beside (2). *(Answered by D127.)*
+    - **Time zones,** which calendar moments need. *(Answered by D127.)*
+    - **Clock jumps,** such as a network time correction or a laptop waking from sleep.
+      Elapsed deadlines and wall-clock deadlines may need different clocks. *(Answered by
+      D128.)*
+    - Whether `now - placed > 3 days` is rewritten to `now > placed + 3 days` or refused with
+      a hint. *(Answered by D126.13: rewritten.)*
+    - The syntax.
+13. **Amendment, 2026-12-07: exact rewrites are accepted.** (Founder, 2026-12-07: "I don't
+    know why Materialize does it that way. I just choose option [two], fold it into 126 as an
+    amendment.") A comparison in which `now` appears once, combined only by adding or
+    subtracting an amount that does not mention `now`, is accepted and read as the equivalent
+    comparison with `now` alone on one side. `now - placed > 3 days` is read as
+    `now > placed + 3 days`, and `placed - now < -3 days` as the same, with the comparison
+    flipped. This requires instants to be whole counts of a fixed unit, as D72's dates and
+    durations are, so that moving a term across the comparison gives the same truth value at
+    every instant and nothing about the meaning changes. The anchor stays the same, so D128's
+    choice of clock is unaffected. Everything else stays refused with a hint: `now` appearing
+    twice, `now` multiplied, or `now - placed` with no comparison, whose hint points to
+    `start_of_minute(now) - placed` (D127) or to a screen driver's display of relative time.
+    Materialize refuses even the exact rewrites; its documentation gives no principle for it,
+    only that its time type has no such operators yet.
+
+## D127: Calendars are a library, and a function of `now` declares when its result next changes
+
+**Date**: 2026-12-07. **Status**: DECIDED (founder, 2026-12-07: "the driver should be kept
+simple because they're the imperative shell and I think calendar times with time zones and
+whatnot are basically pure functional if you have all the data that you need I think so I
+wouldn't put it in the core per se it would have to be like a library so that it keeps out
+of the core but is available to the core after we import it"; accepting the hook and the
+split: "library pins the rules at its version. and let's do that. The core does keep
+absolute time. Yes. And the core is 24 hours. I suppose. Yes. And the library holds the human
+calendars. Yes. Yes, yes, yes."). Spec: §10.11. Answers D126.12's calendar moments and time
+zones, and generalizes D126.2.
+
+1. **The core keeps absolute time:** instants (`now` and the stamps of D126.5), durations,
+   and D72's dates, which carry no zone. In the core a day is 24 hours, so the overdue rule's
+   `placed + 3 days` means 72 hours.
+2. **A library holds human calendars:** zones, local dates and times, rounding an instant to
+   the start of its minute, hour, day, week or month in a zone, and calendar arithmetic such
+   as "the same local time three calendar days later", which is 71 or 73 hours across a
+   daylight-saving change. Calendar math is pure once the zone rules are given, so it needs
+   neither the core nor a driver. The core stays small, and drivers stay the small imperative
+   shell D121.5 requires.
+3. **A function may take `now` if it also declares when its result next changes.** The
+   library's calendar functions come in pairs: `start_of_day(t, zone)` gives the midnight
+   that starts t's day, and its partner gives the next midnight after t in that zone. The
+   engine calls the partner to set its deadline. A comparison is the built-in case: `now > x`
+   next changes at x. So D126.2 becomes a principle: `now` may appear wherever the engine can
+   compute when the result next changes. The other side of a comparison may use `now` only
+   through such functions, and its deadline is recomputed when they step.
+   ```
+   today        = start_of_day(now, Berlin)                       — illustrative
+   placed_today = orders where placed ≥ today
+   label        = start_of_minute(now) - placed, in minutes
+   report       = once now ≥ at_time(today, 9:00, Berlin), one report keyed by today
+   ```
+   The report sink acts once per new key, so keying by `today` gives one report a day. The
+   library, not `+ 9 hours`, puts 9:00 right on the day clocks spring forward, where
+   `today + 9 hours` would give 10:00.
+4. **Each pair obeys a law:** the result stays the same from t until the partner's answer. A
+   pair that broke it would leave a value stale with no warning, so the library's pairs are
+   checked once, by proof or property test.
+5. **The library pins its zone rules.** It ships one release of the IANA time zone database,
+   whose releases are named by year and letter (2024a, 2024b). Every run gives the same
+   answers, and following a government's rule change means updating the library. If a
+   long-running program ever must follow a change without an update, the rules would become
+   a source; that is not needed now.
+6. **The library waits on modules.** Garo has no modules or imports yet. The library's
+   functions can be specified now under a library name; how a program imports them is open.
+7. **Consequences:**
+   - Neither the core nor any driver knows a time zone.
+   - "Today", "5 minutes ago" and "every day at 9:00" are written directly. A data program
+     grouping orders by day uses the same library, so there is one calendar system, not one
+     for `now` and another for data.
+   - The engine learns one interface, and the calendar knowledge lives in code the laws can
+     check.
+8. **How we got here.** D126 left calendar moments open. "Orders placed today", a "5 minutes
+   ago" label and "every day at 9:00" all need `now` inside a calculation, which D126.2
+   refuses. Rounding makes them computable, since `now` rounded down to the day changes only
+   at midnight, and a day depends on a zone. So the question was where the calendar lives.
+   Three options were weighed: in the core (rounding `now` in a zone, with zones as core
+   concepts), in drivers (a calendar driver writes `today` and a 9:00 log, so zones never
+   enter the core), or on the data side only (`now < end_of_day(placed)`, with D126.2
+   unchanged). The founder first leaned to drivers to keep the core simple, then placed
+   calendars in a library, because drivers are the imperative shell and calendar math is pure
+   given its data. A library function on `now` would still be refused by D126.2, which gave
+   the hook in (3).
+9. **Influences:**
+   - **Java's `java.time`** (JSR-310) and **JavaScript's Temporal** split absolute time
+     (`Instant`) from human calendars (`ZonedDateTime`, `LocalDate`, `PlainDate`); (1) and
+     (2) make the same split, between core and library. Python's `zoneinfo` and Rust's
+     `chrono` also keep zones in libraries.
+   - **Temporal refuses days on an instant:** `Temporal.Instant.prototype.add()` throws a
+     `RangeError` for a duration with non-zero days, "because calendar durations are
+     ambiguous without a calendar and time reference" (developer.mozilla.org, Temporal,
+     Instant, add). Garo takes the other road in (1): on an instant a day is 24 hours, and a
+     calendar day is the library's.
+   - **The IANA time zone database** for (5).
+   - **Materialize users** write "today" inside-out, comparing `mz_now()` with the end of a
+     row's day: the data-side option in (10).
+10. **Alternatives weighed:**
+    - **The calendar in the core:** direct to write, but zones and daylight saving become core
+      concepts.
+    - **The calendar in drivers:** zones never enter the core, but drivers stop being small,
+      calendar arithmetic in formulas goes wrong across daylight saving, every calendar moment
+      needs its own declaration, and a data language needs calendars for its data anyway,
+      which would leave two calendar systems that can disagree.
+    - **The data side only,** with library functions on data and no hook: "today" reads
+      backwards (`now < end_of_day(placed)`), and "every day at 9:00" cannot be written
+      without a calendar source in a driver.
+    - **Refusing days on an instant,** as Temporal does: the founder took a day as 24 hours in
+      the core.
+11. **Open:**
+    - Whether programs may write their own pairs, with the law checked.
+    - The module and import syntax.
+    - Whether calendar functions take the zone explicitly or from a program-wide default, and
+      which day starts a week.
+    - Whether the zone rules ever become a source.
+
+## D128: After sleep the engine catches up, and each comparison is measured on its own clock
+
+**Date**: 2026-12-07. **Status**: DECIDED (founder, 2026-12-07, after asking "I don't know how
+to decide here. What would you choose and why?" and taking the agent's recommendation: "yes,
+record it as D128"). Spec: §10.12. Answers D126.12's clock jumps.
+
+1. **Two things move a machine's clock, and they are treated differently.**
+   - **Sleep:** real time passed while nothing watched. A laptop sleeps from Monday 20:00 to
+     Wednesday 10:00, and two midnights and two 9:00 reports pass unseen.
+   - **Corrections:** the clock was wrong, and no time passed. A network time sync, a user
+     fixing a clock that was an hour off, a virtual machine resuming.
+2. **After sleep, the engine catches up in order.** On waking it writes the clock at each
+   missed deadline in turn, as a replay does (D126.6), so Tuesday's report and Wednesday's
+   both go out, each keyed by its day. Collapsing the gap into one step at waking would send
+   only Wednesday's, and a program's results would depend on whether the machine slept, which
+   D30 forbids.
+3. **During a correction, each comparison is measured on its own clock.** The engine keeps
+   two clocks internally: an **elapsed clock**, which never jumps and counts through sleep,
+   and the **wall clock**. Every arrival stamp also records the elapsed clock, internally.
+   - A comparison anchored on an arrival stamp plus a duration, such as "the heartbeat's
+     arrival + 5 minutes" or "the newest keystroke + 300 ms", is measured in elapsed time
+     since that stamp. A happened time that defaulted to the arrival (D126.5) counts as the
+     arrival.
+   - Everything else uses the wall clock: calendar moments (D127), times from other systems,
+     and any comparison whose anchor mixes the two.
+
+   Users see one `now`. The engine can choose a clock per comparison only because `now`
+   appears nowhere but in comparisons and in functions that declare when their result next
+   changes (D126.2, D127.3), so the engine evaluates every use of it.
+4. **What it does in the three cases weighed:**
+   - **Heartbeat timeout,** with a sync moving the clock forward an hour one minute after the
+     last heartbeat: no false alarm, since only one minute of elapsed time has passed.
+   - **A backward fix of an hour:** elapsed deadlines, such as debounce, are unaffected. Wall
+     comparisons go back, and an order placed in another system can stop being overdue, which
+     is correct: the clock said three days had passed, and they had not.
+   - **The 9:00 report:** on the wall clock, so it follows the correction.
+5. **Consequences:**
+   - The two clocks differ only during a correction, so the per-comparison rule changes an
+     answer only at moments when a single clock would give a wrong one.
+   - The visible arrival stamp stays the wall reading, so after a backward correction a later
+     row can show an earlier arrival. The order of steps stays the true order of arrival, and
+     a replay in arrival order follows the steps.
+   - In a replay both clocks are computed from the stamps, so they agree.
+6. **Decentralized systems are not closed off.** Which clock measures a comparison is the
+   engine's policy, written in no program, so it can change without changing a program. The
+   timing question decentralized systems ask most, whether a peer has been heard from lately,
+   is a deadline anchored on an arrival stamp, which (3) measures on the local elapsed clock.
+   What (3) does not solve is clocks that disagree across machines: if Alice's clock runs two
+   minutes behind Bob's, her reply to his question can be stamped before the question. The
+   standard fix, hybrid logical clocks, would be a later change to D126.5's happened stamp:
+   each stamp is the larger of the machine's own clock and the largest stamp it has received,
+   plus a counter to break ties. Causes then come before effects, and stamps stay times, so
+   deadlines and calendars still work. Data recorded before such a change keeps its skew.
+   Decentralization would be closed off by letting `now` out as a plain value, or by declaring
+   one global arrival order.
+7. **No reserved counter field.** A stamp format with an empty tie-breaking counter, kept for
+   a later switch, was considered and dropped: an old stamp converts to a counter of zero
+   anyway, and an empty field would not prevent the skew in data recorded before the switch.
+8. **How we got here.** D126 left clock jumps open, and splitting them into sleep and
+   corrections showed that sleep needs no choice: (2) follows from D30. For corrections,
+   three options were weighed: faithful (`now` is the wall clock, jumps and all), smoothed
+   (`now` never goes back and absorbs corrections gradually), and each comparison on its own
+   clock. The founder asked which supports decentralized systems ("might be later, though I'm
+   not sure") and whether choosing faithful or smoothed would close that off. It would not,
+   which made the choice reversible. The founder then asked for the agent's pick and took it.
+9. **Influences:**
+   - **Operating system clocks:** POSIX separates the wall clock (`CLOCK_REALTIME`) from a
+     monotonic clock (`CLOCK_MONOTONIC`). On Linux `CLOCK_BOOTTIME` also counts suspend, as
+     macOS's `mach_continuous_time` does; (3)'s elapsed clock is that kind.
+   - **NTP** slews small offsets, running the clock slightly fast or slow until it agrees, and
+     steps large ones (ntpd's default step threshold is 128 ms). **Google and AWS** spread a
+     leap second over a day. These are the smoothed option.
+   - **JavaScript's `Date.now()`** is the faithful option.
+   - **Failure detectors** in distributed systems time out on the local clock, never on a
+     peer's timestamps; (6)'s heartbeat.
+   - **Hybrid logical clocks** (Kulkarni, Demirbas and others, "Logical Physical Clocks and
+     Consistent Snapshots in Globally Distributed Databases", 2014), used by CockroachDB,
+     MongoDB and YugabyteDB. **Lamport clocks** (Lamport, "Time, Clocks, and the Ordering of
+     Events in a Distributed System", 1978), which Automerge's change order follows, and
+     **vector clocks** (Fidge and Mattern, 1988) put causes before effects too, but are not
+     times, so deadlines and calendars could not use them.
+10. **Alternatives weighed:**
+    - **Faithful:** the simplest, and `now` always matches the screen, but a forward
+      correction makes a heartbeat timeout cry wolf, and a backward one makes values un-flip
+      and later rows carry earlier stamps.
+    - **Smoothed:** the standard answer for one clock, and small corrections become invisible,
+      but an hour takes about 80 days to absorb at NTP's maximum rate, so a large correction
+      either behaves as faithful does or freezes every deadline, debounce included, until the
+      wall clock catches up.
+    - **Collapsing the sleep gap** into one step: results would depend on whether the machine
+      slept (2).
+    - **A reserved counter field** for hybrid logical clocks (7).
+11. **Open:**
+    - Whether a late action is still worth taking, such as Tuesday's report sent on Wednesday.
+      The receiving end decides; an act-once driver could be given each action's intended
+      time.
+    - Who acts when two machines both see a deadline: D121's act-once keys are kept per
+      driver, so each peer would send the overdue email.
+    - Hybrid logical clock stamps, if decentralization becomes a goal.
+    - A clock that is simply wrong and never corrected, such as a phone set to the wrong day,
+      is out of scope: no rule can fix it.
+
+## D129: Rank is a combinator, `F'k`, and every family hands its function slices along its path
+
+**Date**: 2026-12-08. **Status**: DECIDED (founder, 2026-12-08: "Yes, record them all one
+through six"). Spec: §3.2, §4.1, §5.2.1, §5.2.2, §10.4. Closes D35.4, gives D124's item its
+spelling (D124.11), amends D124.1, and rules on Converge's surface (D32).
+
+*Interpreter (2026-12-08): implemented for map, reduce and scan, the families whose slices
+rule (2) settles. Select, local, order, pivot and combine keep their current behavior until
+D129.11 settles their slices. ㅢ's refusal now cites D129. `lean/examples/rank.md` pins each
+rule. A primitive works number by number, so `'0` changes nothing on it: `+'0다` is 닫, with
+its exact sum and its 0 for nothing. A higher mark refuses an argument smaller than one item, so
+`+'1` is a derived function, folded step by step as a block is.*
+
+1. **Rank is a combinator, `F'k`:** F, taking pieces of rank k, where a rank-k piece is
+   made of an array's last k axes. It joins the combinator tier (§4.1) beside `.`, `~`, `@`,
+   trains and `?`, because it modifies a function and varies along one axis, a number. §4.6
+   gives the reason a one-axis concept takes an ASCII symbol and not a syllable: "Using a
+   3-axis encoding for a 1-axis concept wastes design space." A function of two arguments
+   takes a rank for each, `F'(1, 0)`. The mark binds to the function on its left before that
+   function becomes an operand, so `F'2더` is `(F'2)더`. The symbol is `'`, the nearest glyph
+   to J's rank mark `"`, which Garo's text literals already use. On a week of shipping boxes,
+   shape (7, 2, 3) for day, box and side: `F'2 week` runs F once per day, and `Heavier'2더
+   week` folds over days with `Heavier` seeing two whole days.
+2. **Every family that calls a function hands it slices along its path,** as map does. In
+   each operation, the vowel picks the path, the family picks the pattern of calls, and the
+   function's rank picks the piece.
+   - **Map** calls F once per piece; **reduce** calls F on the running total and the next
+     slice; **scan** does the same and keeps every running total; **select** calls its
+     predicate once per slice and keeps or drops it; **order** compares two slices; **local**
+     hands F a window of p slices; **shape**'s pivot (매) hands its aggregator the values
+     that land in one cell; **combine**'s 재 hands F a matched pair.
+   - **Generate**'s 트 calls F on indices and builds data, so the rule does not apply. **Lift,
+     ref and group** call no function; they run at a rank by wrapping, `{…}'2 week`.
+   - **An unmarked block sees the whole slice its path produces,** as D124.3 already gives an
+     undeclared function its whole argument. `'0` asks for single numbers.
+   - **`+`, the reduce finals, and any function that works number by number give the same
+     results as before.** A block that compares two numbers needs `'0` on a matrix:
+     `{if x > y then x else y}'0다 m`.
+
+   Until now Garo's folds handed F two numbers, folding each lane as BQN's list fold `´`
+   does. That made "keep the heavier day" inexpressible as a fold, and made reduce, scan and
+   select unlike map. Founder: "It doesn't make sense that you would do it that way ... they
+   should match and be symmetric like how map is done."
+3. **The operation sets the largest piece, and rank only cuts it down.** 그 (geu) hands F the
+   whole argument, 가 (ga) one lane, 기 (gi) one number, and reduce, scan and select the whole
+   slice along their path. A function's rank cuts that piece into items and runs once per item
+   (D124.1). A rank larger than the piece is a type error, as an argument smaller than one item
+   is (D124.1).
+   - `F'2가 week` is a type error: a box is smaller than a day.
+   - `F'2그 week` is `F'2 week`, and `F'0가 week` is `F기 week`.
+   - So 기, 가 and 그 are sugar for `'0`, `'1` and a plain call, kept because they are used
+     constantly. 거 (geo) stays a syllable of its own: its lanes run along the leading axis,
+     and rank counts from the trailing end.
+4. **The ranked row is closed, and ㅢ does not mean ranked (D35.4).** Every cell of the row was
+   a family's whole-array form at rank k. Rule (2) now gives every family that, and the one cell
+   with content of its own, map at rank k, is `F'k`. A vowel could not have carried it anyway:
+   in reduce, scan and select the vowel already names the path, and one vowel cannot also name
+   the piece. ㅢ is free; one step back is its candidate (D125.8).
+5. **D124's item is spelled `'k`, and it is a rank, not a length.** `Size = {듣 x}'1` declares
+   that `Size` takes one vector, of any length. D124 wrote the item as `[3] Float`, meaning
+   three numbers, but in §5.10's type language `[n]` is a rank, and lengths are data (D64). So
+   where a signature line is written, the item is `[1] Float`, and `Size [30, 20]` runs once,
+   giving 50. The signature line stays for what a number cannot say: element types, a row's
+   schema, a source's kind. Founder: "the type should be for instances in which you can't
+   succinctly describe." *(Extended by D130: a signature line may also declare the item
+   itself, and it must agree with `'k`.)*
+6. **No primes in names.** `'` cannot appear in an identifier, so `x'` and `foldl'` are not
+   names. §18's type variable `α'` is to be renamed wherever signatures become writable, so a
+   prime means one thing.
+7. **Converge is not a word** (founder: "I don't want converge as a word if APL has it as an
+   idiom"). APL writes convergence as an idiom of its power operator, `f⍣≡`: apply f until the
+   result matches the last one, beside `f⍣n`, apply f n times. Garo's convergence is to be an
+   idiom of a power combinator, replacing the placeholder word `Converge` (D32, §10.4) and §19's
+   recommendation of a word. `^` stays free for that combinator, since f^k reads as "apply f k
+   times". Its design is open.
+8. **How we got here.** The syntax round asked where declarations about a name live, and
+   turned up D35.4's deferred ranked row. As a vowel, "ranked" had one cell of its own, map at
+   rank k, and the founder asked: "isn't that a really big waste of a vowel glyph? ... maybe
+   ranked is not a good use of meaning for this glyph?" Asking why map alone controls what its
+   function sees showed that every family calling a function hands it pieces, and that Garo's
+   folds fixed those pieces at single numbers; the founder asked for them to be generalized
+   like map. The piece then needed a slot of its own, since in reduce, scan and select the vowel
+   is the path. The agent recommended taking the piece from the function's declared type; the
+   founder preferred a mark at the operator ("I don't see what's wrong with being able to
+   specify the rank from the operator. It seems to have appealed to me to condense the
+   language") and proposed a J-style modifier with a number after it. §4.6's rule placed it in
+   the combinator tier. The agent proposed `^`; the founder proposed `'`, which leaves `^` for
+   repetition.
+9. **Influences:**
+   - **J's rank conjunction `"`** (Iverson, "Rationalized APL", 1983; J, 1990) sets a verb's
+     rank where it is used, and **J's insert `/`** folds whole items and lets the verb's own
+     rank decide the rest: the model for (2) and (3). **APL's `⍤`** and **BQN's `⎉`** are the
+     same rank operator.
+   - **BQN's fold `´`** folds a list's elements, which is where Garo's number-by-number folds
+     came from (§3: `F다 ≈ f´`). **BQN's insert `˝`** folds major cells, as J's `/` does.
+   - **APL's power operator `⍣`** (`f⍣n` and `f⍣≡`) and **J's `^:`** for (7).
+   - D124's lineage for the item: APL\360's bracket axes, Iverson's function rank, and Hui's
+     "Rank and Uniformity".
+10. **Alternatives weighed:**
+    - **ㅢ as a ranked vowel row:** one cell of its own; the other cells were whole-array forms
+      at rank k, and a vowel cannot carry both the path and the piece.
+    - **ㅢ as "any axis, by number"** (NumPy's `axis=k`): eleven shortcuts, all reachable by
+      transposing; rank-2 tables never need them, and D9 names middle axes with particles.
+    - **The piece from the function's type only:** exact, and the type travels with the
+      function, but a block carries no type, and a number says the common case more briefly.
+    - **The item written as 가 in the body:** works for ranks 0 and 1 and for rows, but cannot
+      say rank 2 or an item per argument, and cannot travel into a fold.
+    - **Axis names** (`over side`): readable, but arrays have no axis names yet (§5.8 is a
+      sketch).
+    - **Single numbers as a fold's default:** keeps existing fold blocks, but gives folds a
+      default unlike every other call; once `'0` was two characters, the whole slice won.
+    - **`^` as the symbol:** reads as an exponent, a function's power, which convergence's
+      idiom may want.
+11. **Open:**
+    - The type rules in §18, and the interpreter's checked rule, for every family in (2).
+    - The exact slice each of select, local's window, order's comparison, shape's aggregator
+      and combine's pair receives. Select's vowel names its unit (나 keeps rows, 너 columns),
+      and on arrays of rank 3 and up a row and a whole leading item differ, so which one
+      select keeps there is not yet settled.
+    - The power combinator for convergence (7).
+    - Per-item errors and the call that hides its loop, still open from D124.11.
+    - **What ㅢ means, now that it is free.** The candidate is one step back, the words D125.8
+      left unspelled: reduce + ㅢ the change since the last step, map + ㅢ F of the previous
+      and current value, select + ㅢ the rows that just became true (crossings), combine + ㅢ
+      a diff against the previous version. Risks recorded when it was proposed: it widens
+      where "previous" enters the language, from a few words to a vowel row (still a closed set
+      visible in the text, so D125.5's skipping still works); it moves further from D29's
+      split, which put temporal operators on the trigger side; and the diff needs row
+      identity, open since D120.7 and D121.6. Ref + ㅢ spells 의, the possessive particle, so
+      that cell cannot be minted under any meaning.
+    - **How sparse the ㅗ (outer) and ㅜ (inner) rows are.** Founder (2026-12-08): "I have a
+      problem with how sparse the flow vowels, outer and inner is, but I wasn't going to visit
+      it right now, but I wouldn't take that as the norm." Not yet examined.
+    - **The sentence layer.** Founder (2026-12-08): "I also wouldn't worry about the sentence
+      syntax right now because it seems like it's getting subsumed with some of this work ...
+      But we're kind of keeping it in mind as an open question." Its role stays open (D120.7).
+
+## D130: A signature line may also declare a function's item, and it must agree with `'k`
+
+**Date**: 2026-12-08. **Status**: DECIDED (founder, 2026-12-08: "it can be hard because you
+have to picture the shape of the data along with the shape of the function. So I think in
+addition to what we decided, I think we should be able to do a type declaration to help
+clarify ... But I want to do that in addition instead of trying to select between one or the
+other"; "yes, record it as D130"). Spec: §5.2.1. Extends D129.5.
+
+*Interpreter (2026-12-08): implemented. A capitalized name takes `=` for its definition,
+D120's form; `=` for a value still waits for D120's implementation (D120.8). A signature's
+parameters may be `[k] Elem`, `[n] Elem` or `Elem`; element types are read but not yet checked
+against arguments, and one row of a table has no spelling yet (D130.11).*
+
+1. **A signature line may declare a function's item, through each parameter's rank,** and
+   it means the same as `'k` (D129):
+   ```
+   Size : [1] Float → Float           — the item, written as a type
+   Size = {듣 x}
+
+   Size = {듣 x}'1                    — the same item, written as a rank
+   ```
+   A signature line is `name : type`, above the definition, in §5.10's type language; until
+   now it was only what tooling displays (§17.2). It attaches to a name, so a one-off block
+   still uses `'k` or 가.
+2. **If both are written, they must agree, and the checker enforces it.** `Size : [2] Float →
+   Float` above `Size = {듣 x}'1` is a type error. So the two forms are one meaning written two
+   ways, and they cannot drift apart.
+3. **A rank variable in a signature means the whole argument.** `Avg : [n] Float → Float`
+   takes any rank, so `Avg` sees its whole argument and never stacks, as an undeclared
+   function does (D124.3).
+4. **Two arguments, and items a rank cannot say.** `Scale : [1] Float → [0] Float → [1] Float`
+   is `Scale = {x × y}'(1, 0)`. A signature can also say what a number cannot: element types,
+   and one row of a table, `Label : Row of orders → Text`.
+5. **A mark where the function is used cannot override a declared item.** A smaller mark,
+   `Size'0`, is a type error, since a number is smaller than one item (D124.1). A larger mark,
+   `Size'2`, changes nothing, since `Size` still cuts each piece down to one vector (D129.3).
+6. **`!err` is still never written** (D36): a written signature leaves it out, and tooling
+   adds it where the body can fail.
+7. **Tooling shows the signature either way,** inferring it for a definition marked only with
+   `'k`, so a reader sees the same type whichever form the writer chose.
+8. **How we got here.** D129 spelled a function's item `'k`, keeping the signature line only
+   for what a number cannot say. The founder found a bare rank hard to read against the
+   data, since the reader must picture both shapes at once, and asked for the signature line
+   as a second way to declare the item, beside `'k` and not instead of it.
+9. **Influences:** Haskell and OCaml infer types and check an optional signature against the
+   definition, which is the model for (2) and (7). NumPy's generalized ufuncs declare an item
+   in a signature, such as `(n)->()` for a function of one vector, which is D124's item written
+   as a type.
+10. **Alternatives weighed:**
+    - **`'k` alone** (D129 as recorded): brief, but a reader must work out the shape a function
+      takes from a number and the data.
+    - **The signature line alone** (the syntax round's option A): readable, but a one-off block
+      carries no signature, and the common case takes a line where two characters would do.
+    - **A signature as unchecked documentation:** it could drift from the definition and
+      mislead, so (2) checks it.
+11. **Open:** the type-language form for one row of a table (`Row of orders` is illustrative);
+    whether sources declare their kind and type with the same `name : type` line, which this
+    decision makes the natural choice without deciding it; and renaming §18's `α'` (D129.6).
+
+## D131: `~` swaps two arguments, and `|` gives one argument to both sides
+
+**Date**: 2026-12-10. **Status**: DECIDED (founder, 2026-12-10: "Ok, let's split it, but I'm
+opposed to the choice of `<>` ... I'd rather keep precedent here"; "I'm ok to swap out ~ for
+swap, if it happens more than self, and then pick something else for self. Tweets aren't
+binding"; "colon reads like the meaning of colon in maps and types for me"; "go with `|` for
+self, and `~` for swap"). Spec: §4.1, §4.3, §4.5, §4.6, §5.6, §14.6, §17.6. Closes D8's open
+item (amendment item 5) and amends D3.
+
+*Interpreter (2026-12-10): implemented. A syllable checks a swapped or self operand against
+the count it gives its operand before reading any data (§5.12), so `(+|)다 [1]` is refused
+though one item needs no step; blocks with named parameters and partial syllables, whose
+counts are fixed too, get the same check. `combinators.md` rows S1–S18 pin it all, and the
+self examples there and in `map.md` use `|`.*
+
+1. **Swap, `~`, takes two arguments** and passes them in the other order: `x F~ y` is
+   `y F x`, so `3 -~ 10` is 7. It is combinatory logic's C.
+2. **Self, `|`, takes one argument** and passes it to both sides: `F| x` is `x F x`, so
+   `×| 4` is 16 and `+| 4` is 8. It is combinatory logic's W.
+3. **Both are glued after the function they modify,** as `~` always was, and they bind
+   before that function becomes a syllable's operand: `×|기 data` maps square, `(-~)다` folds
+   from the right (D43), and `굳|깃` adds each item to itself, then negates (D112). They
+   stack with the rank mark in either order (D129).
+4. **A call with the wrong number of arguments is an error that names the other mark.**
+   `×~ 4` points to `×| 4`, and `3 ×| 4` says self takes one argument. This is D8's rule:
+   every function takes a fixed number of arguments, and D8's amendment left `~` as its one
+   exception.
+5. **Swapping twice gives the function back:** `F~~` is `F`. No number of swaps makes self,
+   because swap only reorders the arguments a call already has, and self makes a second copy.
+   That is why self gets its own mark, and why `~~` was not a candidate for it.
+6. **`F~ n` now has one reading.** §4.5's bind-right idiom, swap then curry, binds F's second
+   argument. While `~` also meant self, one argument after `F~` could have meant `F(n, n)`.
+7. **What `|` already marks, and why it does not collide.** In declarations, `|` separates
+   an enum's alternatives (`` enum Status = `pending | `approved ``) and ends a record type's
+   row (`Table {key: k | s}`), always between values or types and spaced. Law prose writes a
+   count as `|A|`, which is math, not Garo. §10.3's possible capture list, `{mode | x × mode}`,
+   would put it after a lowercase name, spaced; that form is not built, and if it ever is,
+   its lexing must keep the two apart. Self is glued after a function in an expression. `|`
+   is not boolean OR, which is `⌈` (D45.6).
+8. **How we got here.** D8's amendment (2026-12-10) made every function take a fixed number
+   of arguments, which left `~` as the one combinator with two forms. The founder agreed to
+   split it, and asked for precedent instead of the first proposal, `<>`. Swap kept `~`
+   because it is used more often: of APLcart's 3,770 idioms, 247 use `⍨` to swap and 95 to
+   copy, and BQNcrate's uses of `˜` split 44 to 45 (counted 2026-12-10 by classifying each
+   use as swap, self, inside a train or modifier, or constant). Right-to-left evaluation is
+   why swap is common: `X÷⍨+/Y` divides the long expression by X with no parentheses, and
+   Garo's syllables and primitives read right to left as well (§14.2). The founder then
+   ruled out `:`, asked about `|` and `;`, and chose `|`: a bar reads as a mirror, one value
+   reflected onto the other side.
+9. **Influences:**
+   - **APL's `⍨`** is Commute with two arguments and Selfie with one: one glyph, both forms.
+   - **J's `~`** is Passive with two arguments and Reflex with one.
+   - **BQN's `˜`** is Swap with two and Self with one.
+   - **Uiua splits them:** `˜` (backward) swaps and `˙` (self) copies, and on its stack
+     `:` flips and `.` duplicates. It is the only array language here that gives self its own
+     glyph.
+   - **k** has neither; a lambda does both jobs.
+   - **ML languages** have swap only: Haskell's `flip`, OCaml's `Fun.flip`. Elm removed
+     `flip` in 0.19.
+   - **Combinatory logic** names them C and W (Smullyan's cardinal and warbler). §4.6's basis
+     of compose, swap, self and constant is B, C, W and K.
+10. **Alternatives weighed:**
+    - **Keep `~` for both:** D8's one exception, and the `F~ n` ambiguity in item 6.
+    - **`~` for self and a new mark for swap:** swap is the more common of the two.
+    - **`<>`:** no language uses it for either combinator.
+    - **`:`** reads as the colon of maps and types, and it is Uiua's stack flip, a swap.
+    - **`;`** reads as a statement terminator, and it would rule out a future separator.
+    - **`&`** is min and AND in k and bond in J.
+    - **`''`, a ditto mark,** reads well as "the same again", but it puts a second meaning on
+      the rank mark's apostrophe, so `F''` would sit beside `F'2`.
+    - **`~~`** reads as swap twice, which is the function unchanged (item 5).
+    - **`||`** is logical OR in C and most of its descendants, and **`==`** is equality.
+    - **Uiua's `˙`** has the only precedent for a separate self glyph, but it is not ASCII,
+      and D3 keeps the combinators ASCII.
+11. **Open:** the cost to readers from other languages, where `|` is magnitude and residue
+    (APL, J), max and OR (k), a pipe (Unix) and pattern alternation (ML), is accepted, not
+    measured.

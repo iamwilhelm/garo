@@ -39,7 +39,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
   | .outer => .refused .unminted "D51.4: the outer-product structure (the identity) is minted once, as 틈"
   | .keyed => .refused .unminted "D58: a key-value table is written as a literal or made by keyed aggregation; generate + ㅐ is empty until earned"
   | .grouped => .refused .unminted "§3.2 marks generate + ㅔ \"~\": empty until earned"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
 
 open Core Term
 

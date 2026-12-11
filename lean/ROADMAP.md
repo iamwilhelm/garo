@@ -34,7 +34,7 @@ families. Kept in the repo so the plan survives between sessions.
 
 1. Close slice 1 (reduce ㄷ, scan ㄹ): D43 (left folds), #40, the open slice-1
    questions. Prune the candidate-reading machinery once nothing needs it.
-2. Function values: primitives, blocks, derived syllables, `~`, `@`, `.`, trains —
+2. Function values: primitives, blocks, derived syllables, `~`, `|`, `@`, `.`, trains —
    only as far as family examples need them.
 3. Array families, in dependency order: map ㄱ, select ㄴ, order ㅅ, shape ㅁ,
    ref ㅇ, generate ㅌ, local ㅎ, lift ㅂ.

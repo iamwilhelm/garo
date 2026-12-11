@@ -14,7 +14,7 @@ the criterion. Statuses are as in `reduce-scan.md`.
    returns true.
 2. **님 p keeps the first p units** (at most p, like SQL's LIMIT). The spec's
    "sample" would be random, and a random result is not a function of the
-   data, which D30 forbids (tracker #42, #55).
+   data, which D30 forbids (Design queue #42, #55).
 3. **닞 returns the positions of the true elements of a Bool vector** ("where",
    APL's ⍸). The ㅈ final means "positions, not values" (§3.3), and the
    criterion is the element itself. `닞 pred data`, a predicate passed as a
@@ -103,7 +103,7 @@ match, as in 앰 (the item whose key is q) and 잼 (rows whose keys match).
 | id | expression | expected | status | source | note |
 | --- | --- | --- | --- | --- | --- |
 | K0 | `` orders := Table {id: [1, 2, 3], amount: [5.0, 20.0, 12.5], status: [`pending, `shipped, `shipped]} `` | — | FIXTURE | | |
-| K1 | ``냄 `shipped orders.status orders`` | `` Table {id: [2, 3], amount: [20.0, 12.5], status: [`shipped, `shipped]} `` | DECIDED | D75, §19.1 item 2 | WHERE status = `shipped |
+| K1 | ``냄 `shipped orders.status orders`` | `` Table {id: [2, 3], amount: [20.0, 12.5], status: [`shipped, `shipped]} `` | DECIDED | D75, Design queue TODO item 2 | WHERE status = `shipped |
 | K2 | `냄 [1, 3] orders.id orders` | `` Table {id: [1, 3], amount: [5.0, 12.5], status: [`pending, `shipped]} `` | SPEC | §3.2 (select + ㅐ: "filter by key membership (SQL WHERE IN)") | |
 | K3 | ``냄 [`lost] orders.status orders`` | `먼 0 orders` | DERIVED | D75, D64 | no key matches: no rows, the same columns and types |
 | K4 | `냄 5 [1, 2, 5] [10, 20, 30]` | `[30]` | DECIDED | D75 | the items of an array, too |

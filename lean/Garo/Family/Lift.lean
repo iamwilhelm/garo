@@ -40,7 +40,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     match q with
     | some .greater | some .lesser | some .cardinality => .minted { operand := true, data := 2 }
     | _ => .refused .unminted "D22, D56: the keyed merges are 백 (union), 밴 (shared keys) and 뱀 (strict)"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
 
 open Core Term
 

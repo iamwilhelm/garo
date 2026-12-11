@@ -47,9 +47,10 @@ def resultOf (r : R Datum) : String × Bool :=
   | .ok d => (d.render, true)
   | .error e => (e.render, false)
 
-/-- One line in a session: an enum declaration, a binding `name := expr` (as
-the example tables' FIXTURE rows write it), or an expression. Declarations
-and bindings last for the rest of the session. -/
+/-- One line in a session: an enum declaration, a function's definition
+`Name = F` or signature `Name : type` (D129, D130), a binding `name := expr`
+(as the example tables' FIXTURE rows write it), or an expression.
+Declarations, definitions and bindings last for the rest of the session. -/
 def evalLine (env : Env) (src : String) : Env × Entry :=
   let s := trimSpace src
   if isEnumDecl s then
@@ -57,6 +58,16 @@ def evalLine (env : Env) (src : String) : Env × Entry :=
     | .ok e =>
       let name := (e.enums.getLast?.map (·.name)).getD "the enum"
       (e, { input := s, output := s!"{name} declared", ok := true })
+    | .error err => (env, { input := s, output := err.render, ok := false })
+  else if isFnStatement s then
+    match env.fnStatement s with
+    | .ok e =>
+      let what := match fnDefParts s with
+        | some (n, _) => s!"{n} defined"
+        | none => match sigParts s with
+          | some (n, t) => s!"{n} : {t}"
+          | none => "declared"
+      (e, { input := s, output := what, ok := true })
     | .error err => (env, { input := s, output := err.render, ok := false })
   else
     -- Split at the first `:=` only: the expression may hold one, in a Text.

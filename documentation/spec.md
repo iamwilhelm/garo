@@ -1,7 +1,7 @@
-> **MIRROR SNAPSHOT (2026-12-03).** The canonical, actively-edited spec is the
-> slate-and-sprite doc titled **"Garo Spec"** (body sha256 598696f4…). This file is a
-> git-tracked mirror captured after the D14–D113 sweeps and the rename to Garo (see spec.decisions.md and
-> design-conflicts.md). Edit the SnS doc, not this file; refresh this mirror when
+> **MIRROR SNAPSHOT (2026-12-10).** The canonical, actively-edited spec is the
+> slate-and-sprite doc titled **"Garo Spec"** (body sha256 0a98ee6e…). This file is a
+> git-tracked mirror captured after the D14–D131 sweeps (see spec.decisions.md and
+> the SnS doc "Design queue"). Edit the SnS doc, not this file; refresh this mirror when
 > committing spec-affecting decisions.
 
 # 가로 (Garo) Language Specification — v0.1
@@ -348,7 +348,7 @@ Several aggregates per group are one grouped map whose function returns a record
 `SELECT month, SUM(amount), MAX(amount) … GROUP BY month`:
 
 ```
-p := 첮 orders.month orders
+p = 첮 orders.month orders
 {Record {total: 닫 x.amount, top: 닥 x.amount}}게 orders[p]
                                     — Table {key: …, total: …, top: …}, one row per month
 ```
@@ -408,7 +408,7 @@ between them, and each takes its three column names in one parameter (principle 
   and key-major (keys by first appearance, then the declared values), a missing pair's
   value absent. Pivot after unpivot is a type error: the key column is now a Sym, not an
   Enum or a Bool. A dispatch literal with one arm per value and an else arm turns the
-  names back into the enum; no Enum decoder reads names yet (tracker #75). *The first
+  names back into the enum; no Enum decoder reads names yet (Design queue #75). *The first
   and third claims are proved (D95), for an Enum or Bool column key and a row key of one
   key type.*
 - The long form of an array goes back to an array by scattering its values to their
@@ -420,22 +420,26 @@ A **signal** is a value or collection that persists and updates automatically wh
 dependencies change. Signals are declared, not computed — they describe a standing
 relationship rather than a one-shot calculation.
 
+Two binding forms say which names change (D120):
+
 ```
-total_revenue은 닫 shipped_orders.amount 이다.
-total_revenue-TOPIC reduce.sum shipped_orders.amount is.
-
-→ total_revenue := maintain(reduce_sum(shipped_orders.amount))
+amounts := [120, 80]           — a source: its versions come from outside
+total = 닫 amounts             — another name for 닫 amounts: 200
+amounts := 즘 amounts [250]    — the source's next version; total is now 450
 ```
 
-The Korean topic marker 은/는 (TOPIC) introduces a signal. The verb ending 이다 (is)
-closes the declaration. This is not an assignment that runs once — it creates a node
-in a dependency graph that stays alive and updates whenever `shipped_orders` changes.
+A **source**, bound with `:=`, is where the program meets the outside world: a spreadsheet
+cell, user input, a feed. It keeps a history of versions. Each `:=` line works out its right
+side at that moment and stores the result as the next version, so nothing is updated in
+place. A name bound with `=` is another name for its formula, fixed in its scope as in
+Haskell. When a source its formula reads gets a new version, so does the name: a signal is
+an `=` name whose formula reads a source. Nothing marks a name as maintained, and how the
+engine keeps it current never reaches the program (§10).
 
-Signals are the domain of the **reactive layer** — the spreadsheet/FRP territory.
-Korean topic-comment grammar (은/는 ... 이다) maps directly to reactive dependency
-declarations. The topic persists across sentences, just as a signal persists across
-updates. Topic shifts (changing the 은/는 noun) correspond to changing the root of the
-dependency graph.
+Signals are the domain of the **reactive layer**, the spreadsheet's territory: a source is a
+cell you type a value into, and an `=` name is a cell whose formula starts with `=`. The
+sentence layer's topic-comment form (`total_revenue은 닫 shipped_orders.amount 이다`, §7.2)
+predates D120 and waits for the §7 rewrite.
 
 The reactive layer builds on both the array and relational layers — a signal's value is
 computed using array operations on collections, but the signal itself is a persistent
@@ -447,8 +451,8 @@ The three data objects form a stack:
 
 ```
 Signal      — "this relationship is maintained"
-  │           declared via 은/는 ... 이다 (topic-comment)
-  │           persists, updates on dependency change
+  │           an `=` name whose formula reads a `:=` source (D120)
+  │           persists, updates when a source does
   ▼
 Collection  — "this is a table of records"
   │           operated on by every family, along rows and columns (§2.2.1)
@@ -473,7 +477,7 @@ Each layer uses the layer below it:
 | ---------- | ----------- | ----------------------------------- | -------------------------------- |
 | Array      | Value       | syllable operators (§3)             | RTL expressions, trains          |
 | Relational | Collection  | every family on rows and columns (§2.2.1); combine (ㅈ), group (ㅊ), particles | sentence grammar, 하고 pipelines |
-| Reactive   | Signal      | topic-comment declarations          | 은/는 ... 이다                   |
+| Reactive   | Signal      | `:=` sources and the `=` names over them (D120) | `:=` and `=` bindings |
 
 This layering is why a single Garo program can express what currently requires three
 separate tools (NumPy + SQL + a spreadsheet). The three layers share the same operator
@@ -642,7 +646,7 @@ visual geometry (vertical/horizontal strokes) that maps to spatial/structural in
 | ㅜ    | downward            | inner / pairwise / contract    |
 | ㅐ    | bridged (rung links both rails) | keyed / aligned / matched — dyadic |
 | ㅔ    | split (rails stand apart)       | grouped / per-partition — monadic  |
-| ㅢ    | layered             | ranked / per-rank / nested     |
+| ㅢ    | layered             | unassigned (D129: rank is the combinator `F'k`) |
 
 The vowel meaning is uniform across all families. ㅏ (trailing axis) means the same thing
 whether applied to reduce, map, or sort. This is the most stable dimension of the lattice.
@@ -674,7 +678,7 @@ How each vowel affects each family. ✓ = valid, ~ = possible but niche, — = i
 | ㅜ inner    | ✓ inner product 둗 (dyadic, D54) | —                            | —                                     |
 | ㅐ keyed    | ✓ keyed reduce — GROUP BY + agg, fused (댇 key data) | ✓ keyed scan — running total per key | ✓ keyed window |
 | ㅔ grouped  | ✓ per-group reduce, consumes a partition (덷 p) | ✓ running total within each group (렏 p) | ✓ window within each group |
-| ㅢ ranked   | **~ reduce at rank-k ⚠**       | **~ scan at rank-k ⚠**       | **~ window at rank-k ⚠**              |
+| ㅢ          | — rank is `F'k` (D129) | — | — |
 
 Notable: reduce + ㅜ (inner) is the **inner product** — dot product and matrix multiply
 live here. This is a dyadic operation requiring two inputs: `둗 A B` (D54).
@@ -691,7 +695,7 @@ live here. This is a dyadic operation requiring two inputs: `둗 A B` (D54).
 | ㅜ inner    | ✓ zip-map (dyadic: pairwise; D46.1)         | —                                         |
 | ㅐ keyed    | ✓ keyed map / dispatch (F개 key data; operand `Key → Group → r`, §4.8) | ✓ filter by key membership (SQL WHERE IN): `F내 k d`, and 냄 p k d (D75) |
 | ㅔ grouped  | ✓ map per group (F게 p)                    | ✓ filter groups (SQL HAVING)              |
-| ㅢ ranked   | **✓ map at rank-k (BQN `f⎉k`) ⚠**          | **~ filter at rank-k ⚠**                  |
+| ㅢ          | — rank is `F'k` (D129) | — |
 
 Map has the **most valid vowels** — nearly all 9 work. "Apply function at [this level]"
 is meaningful for any structural level.
@@ -711,7 +715,7 @@ pair. Map + ㅜ (inner) is **zip-map** — `구f A B` applies f to paired elemen
 | ㅜ inner    | — not minted (squeeze is a merge, D49.5)    | ~ inner broadcast           | —                         |
 | ㅐ keyed    | ✓ pivot and unpivot (맴, `F매`, 맷; D65) | ✓ align by key matching (백/밴/뱀, D22) | ✓ sort by key             |
 | ㅔ grouped  | ~ reshape per group              | ~ broadcast per group       | ✓ sort within groups (섹/센 p) |
-| ㅢ ranked   | **~ reshape at rank-k ⚠**        | **~ broadcast at rank-k ⚠** | **~ sort at rank-k ⚠**    |
+| ㅢ          | — rank is `F'k` (D129) | — | — |
 
 Notable: shape + ㅗ and shape + ㅜ are not minted (D49.5). Unsqueeze (add a length-1
 axis) is a split, `망 [1, n] x`, and squeeze (remove one) is a merge, `먿 m`.
@@ -728,7 +732,7 @@ axis) is a split, `망 [1, n] x`, and squeeze (remove one) is a merge, `먿 m`.
 | ㅜ inner    | — (deprecated by D21; contraction = reduce+ㅜ) | —                           | —                         |
 | ㅐ keyed    | ✓ join by key (SQL JOIN)           | ✓ group by key (GROUP BY)   | ✓ lookup by key           |
 | ㅔ grouped  | — empty until earned (D57.5)       | ~ nested grouping           | ✓ pick from each group    |
-| ㅢ ranked   | **~ combine at rank-k ⚠**          | **~ group at rank-k ⚠**     | **~ project at rank-k ⚠** |
+| ㅢ          | — rank is `F'k` (D129) | — | — |
 
 Combine has the **second-most valid vowels** after map. "Combine two things at [this
 level]" is always meaningful.
@@ -751,7 +755,7 @@ territory (resolves ⚠ item 5).
 | ㅜ inner    | —                                                    |
 | ㅐ keyed    | — empty until earned (D58.4)                           |
 | ㅔ grouped  | ~ generate per group                                 |
-| ㅢ ranked   | **~ generate at rank-k ⚠**                           |
+| ㅢ          | — rank is `F'k` (D129) |
 
 #### Vowel universality
 
@@ -768,7 +772,7 @@ with the per-family tables (§3.3), the tables are authoritative:
 | ㅣ elem     | 8/12     | elementwise — strong for transform/relational |
 | ㅗ outer    | 7/12     | outer products, expand rank, cross joins      |
 | ㅜ inner    | 4/12     | inner products, contraction — specialized     |
-| ㅢ ranked   | mostly ~ | tensor escape hatch — valid but rarely needed |
+| ㅢ          | 0/12     | unassigned: rank is the combinator `F'k` (D129) |
 
 On a matrix, ㅓ is ㅏ on the transpose: the lanes of m along its first axis are the lanes of
 `맛 m` along its last, in order, so a reduce gives `덛 m = 닫 (맛 m)`, and a form that keeps the
@@ -803,10 +807,10 @@ Cells marked **⚠** in the tables above have unresolved design questions:
 5. **Combine + ㅜ inner**: RESOLVED (D21) — the cell is deprecated. Contraction
    belongs to reduce + ㅜ (inner product / einsum territory); relational inner join
    lives on combine + ㅐ with the ㅁ final (잼).
-6. **ㅢ ranked (all families)**: EXPLICITLY DEFERRED to the §8 session (D35) —
-   the entire row is out of v0, and §18 is built without it. The §8 design
-   decides between a ranked vowel row and a rank combinator (APL ⍤ / J `"n`);
-   until then no ㅢ syllable may be minted.
+6. **ㅢ ranked (all families)**: RESOLVED (D129) — rank is a combinator, `F'k`, not a
+   vowel row, as APL's ⍤, J's `"` and BQN's ⎉ are. In reduce, scan and select the vowel
+   already names the path, so no vowel can also name the piece. ㅢ is unassigned; its
+   candidate meaning is one step back (D125.8).
 
 ### 3.3 Final consonants — Hierarchical quality
 
@@ -847,7 +851,7 @@ specific flip.
 Argument order: **[function operand →] operator → value parameter → data**. Function
 operands — which *complete* an open operator — precede the syllable, glued (D14): this
 mirrors readable mode's 로-phrase (`+로 다한다` ↔ `+다`) and unifies with the ASCII
-modifier `~` (`×~`), which has always bound leftward. Value parameters — arguments to an
+modifiers `~` and `|` (`-~`, `×|`), which also bind leftward. Value parameters — arguments to an
 already-complete operator — and the data follow to the right. The arity patterns:
 
 ```
@@ -998,7 +1002,7 @@ already absence-native (D21 join tagging, D22 keyed policies, D38
 lookups-return-Option). Scan and local are the documented gap:
 gap-preserving running aggregates and rolling-over-gaps are expressible
 only via compound-state scan + projection or the prefix-sum trick, gated on
-binding patterns (§19); a dedicated mapAccum-class glyph was DECLINED —
+binding patterns (Design queue); a dedicated mapAccum-class glyph was DECLINED —
 lattice syllables are the parallel bulk operations, and mapAccum is
 inherently sequential (words for the sequential escape hatch). Shape's ㅍ
 question — pad-with-`none, the deliberate unification of manufactured-cell
@@ -1500,7 +1504,7 @@ one quality. Everything else lives outside the lattice:
 
 | Concern                  | Where it lives                            | Why not the lattice                                   |
 | ------------------------ | ----------------------------------------- | ----------------------------------------------------- |
-| Composition / plumbing   | ASCII combinators (§4): `.` `~` `@`       | Combinators are a flat list, not a 3-axis concept     |
+| Composition / plumbing   | ASCII combinators (§4): `.` `~` `\|` `@`  | Combinators are a flat list, not a 3-axis concept     |
 | Named axes (3D+ tensors) | Particle system (§7, §8)                  | Axis names are open-ended, not a closed set of vowels |
 | Multi-step pipelines     | Sentence grammar: 하고 chaining (§7.3)    | Sequential composition is a sentence-level concern    |
 | Reactive dependencies    | Topic-comment: 은/는 ... 이다 (§7.3)      | Maintained signals are a different evaluation mode    |
@@ -1557,14 +1561,15 @@ plumbing between operations. In Garo, combinators use **ASCII symbols**, visuall
 from Hangul syllable operators. This separation is deliberate: Korean syllables are
 operations (what you compute), ASCII symbols are wiring (how you connect computations).
 
-### 4.1 The five combinators
+### 4.1 The combinators
 
 | Symbol    | Name         | Definition                  | What it does                               |
 | --------- | ------------ | --------------------------- | ------------------------------------------ |
 | `.`       | compose ("then") | `f.g x = g(f(x))`       | chain left-to-right: do f, then g          |
-| `~`       | self/flip    | monadic: `f~ x = f(x, x)`   | duplicate argument into dyadic function    |
-|           |              | dyadic: `x f~ y = y f x`    | swap argument order                        |
+| `~`       | swap         | `x f~ y = y f x`            | swap the two arguments                     |
+| `\|`      | self         | `f\| x = f(x, x)`           | one argument on both sides                 |
 | `@`       | over         | `f @ g x y = f(g(x), g(y))` | transform both sides, then combine         |
+| `'k`      | rank         | `F'k x`: F once per rank-k piece | F sees pieces made of the last k axes (D129) |
 | `(F G H)` | fork/train   | `(F G H) x = (F x) G (H x)` | apply outer functions, combine with middle |
 | `(G H)`   | atop/2-train | `(G H) x = G(H x)`          | math-order composition (≡ `H.G`)           |
 
@@ -1577,13 +1582,19 @@ reification, BQN ⎊ lineage; minted D42) — `?F` yields the function that
 applies F and returns `` `ok v`` / `` `err kind`` instead of entering the
 error state. Full model: §17.6.
 
+The **rank** combinator `'` (D129) joins the tier for the same reason: it modifies a
+function, and it varies along one axis, a number. `F'k` is F taking pieces of rank k, and
+`F'(1, 0)` gives each argument its own rank. It cannot be built from the other
+combinators, because it depends on its argument's shape, not only on the wiring. §5.2.2
+states what each family hands a function and how the rank cuts that down.
+
 **Types (D76)**, in §5.10's notation:
 
 ```
 .        : (α → β) → (β → γ) → (α → γ)                 F.G x = G (F x)
 <<       : (β → γ) → (α → β) → (α → γ)                 G << F = F.G (§4.7)
-~        : (α → α → β) → (α → β)                       monadic: F~ x = x F x
-~        : (α → β → γ) → (β → α → γ)                   dyadic: x F~ y = y F x
+~        : (α → β → γ) → (β → α → γ)                   x F~ y = y F x
+|        : (α → α → β) → (α → β)                       F| x = x F x
 @        : (β → β → γ) → (α → β) → (α → α → γ)         x F@G y = (G x) F (G y)
 (F G H)  : (α → β) → (β → γ → δ) → (α → γ) → (α → δ)   (F G H) x = (F x) G (H x)
 (G H)    : (β → γ) → (α → β) → (α → γ)                 (G H) x = G (H x)
@@ -1651,29 +1662,36 @@ parentheses are optional:
 긱0.당기 rows            — the same, the parameter glued
 ```
 
-### 4.3 Self and flip (`~`) — the W and C combinators
+### 4.3 Swap (`~`) and self (`|`) — the C and W combinators
 
-`~` is postfix on the function it modifies. Its meaning depends on how many arguments the
-modified function receives:
+`~` and `|` are glued after the function they modify, and each fixes how many arguments the
+result takes (D8, D131).
 
-**Monadic (self/W)**: duplicate the argument into both slots of a dyadic function.
-
-```
-×~ x                     — x × x = square
-+~ x                     — x + x = double
-×~기 data                — map square over data (× → ~ → 기: one leftward modifier chain)
-+~기 data                — map double over data
-```
-
-**Dyadic (flip/C)**: swap the two arguments.
+**Swap (`~`, C)** takes two arguments and passes them to the function in the other order.
 
 ```
 x -~ y                   — y - x (swap subtraction)
 x ÷~ y                   — y ÷ x (swap division)
+n ÷~ 닫 xs               — (닫 xs) ÷ n: the longer argument stays on the right, unparenthesized
 ```
 
-Self is common in numeric code: `×~` (square) and `+~` (double) are two-character idioms
-for operations that would otherwise need a block (`{x × x}`, `{x + x}`).
+**Self (`|`, W)** takes one argument and passes it to both sides of a two-argument function.
+
+```
+×| x                     — x × x = square
++| x                     — x + x = double
+×|기 data                — map square over data (× → | → 기: one leftward modifier chain)
++|기 data                — map double over data
+```
+
+Swap is common because evaluation runs right to left (§14.2): it lets the longer argument
+sit on the right with no parentheses. Self is common in numeric code: `×|` (square) and `+|`
+(double) are two-character idioms for operations that would otherwise need a block
+(`{x × x}`, `{x + x}`).
+
+A call with the wrong number of arguments is an error that names the other mark: `×~ 4`
+points to `×| 4`, and `3 ×| 4` is refused because self takes one argument. Swapping twice
+gives the function back, so `F~~` is `F`, never self.
 
 ### 4.4 Over (`@`) — the Ψ combinator
 
@@ -1749,7 +1767,7 @@ are monadic (each takes the input). This is the S/Φ combinator from combinatory
 
 (닥 - 단) x              — (닥 x) - (단 x) = max - min = range
 
-×~.(닫 ÷ 담) x           — average of squares = mean(x²)
+×|.(닫 ÷ 담) x           — average of squares = mean(x²)
                             square first, then average (dot = "then")
 ```
 
@@ -1831,7 +1849,7 @@ This requires every token to be lexically classified as a function or a value:
 | -------------- | ---------------------------------------- |
 | **function**   | syllable operators (닫, 담, 기, 삭, ...) |
 |                | math symbols (+, ×, ÷, ⌈, ⌊, <, >, ...)  |
-|                | composed functions (당.닫, ×~)           |
+|                | composed functions (당.닫, ×\|)          |
 |                | **Capitalized identifiers** (F, Avg, Id) |
 | **value**      | lowercase identifiers (scores, weights)  |
 |                | literals (1, 3.5, true)                  |
@@ -1854,11 +1872,11 @@ partially applied function"):
 ```
 F n          — partial application: a function value, F with its first slot bound
 F n x        — full application
-F~ n         — flip, then curry: binds F's SECOND argument
+F~ n         — swap, then curry: binds F's SECOND argument
 ```
 
 The `F~ n` idiom recovers BQN's ⊸/⟜ bind pair from existing machinery — bind-left
-is currying, bind-right is flip-then-curry — with no new symbols. Blocks (§7.8) are
+is currying, bind-right is swap-then-curry — with no new symbols. Blocks (§7.8) are
 thereby reserved for genuinely arbitrary expressions, not routine partial
 application.
 
@@ -1887,10 +1905,10 @@ computing and which parts are wiring.
 
 #### Why only these combinators
 
-Compose (B), flip (C), self (W), and constant (K) form a **complete combinator basis** —
+Compose (B), swap (C), self (W), and constant (K) form a **complete combinator basis** —
 every combinator in the classical table (B₁ blackbird, B₃ becard, D dove, E eagle, Φ₁
 pheasant, etc.) decomposes into compositions of these four. Trains already cover fork
-(S/Φ). So three ASCII symbols + trains + blocks can express any combinator.
+(S/Φ). So four ASCII symbols + trains + blocks can express any combinator.
 
 The higher-arity combinators (dove, eagle, pheasant — 4-7 argument plumbing) are
 compositions of the basics and essentially never appear in data work. If you need one,
@@ -1939,7 +1957,8 @@ Garo has multiple ways to compose functions, at different syntactic levels:
 | quality finals | syllable   | `긱 0` = clamp-below     | built-in partially applied ops             |
 | `.` compose    | expression | `당.닫` = mean-then-sum  | chaining two+ functions point-free, LTR    |
 | `<<` compose   | expression | `닫 << 당` = sum-of-mean | math-order chains: name a concept result-first (§4.7) |
-| `~` self/flip  | expression | `×~` = square            | duplicate/swap args point-free             |
+| `~` swap       | expression | `-~` = y - x             | swap two args point-free                   |
+| `\|` self      | expression | `×\|` = square           | one arg on both sides point-free           |
 | `@` over       | expression | `- @ 닫` = diff-of-sums  | transform both sides, then combine         |
 | trains         | expression | `(닫 ÷ 담)` = average    | fork: apply two functions, combine results |
 | `{...}` blocks | expression | `{x × x + 1}`            | arbitrary expressions                      |
@@ -2117,7 +2136,7 @@ parsing log messages, searching for patterns. A text is one element (D71): array
 rectangular (D45.10), so a column of texts of different lengths could not be an
 `Array[1] Char` each. It has equality and order (by code point) and concatenation, which
 is its sum (`닫 ["ab", "cd"]` is `"abcd"`, §5.5). Taking a text apart into characters,
-and the pattern predicates below, wait for their own design (tracker #59).
+and the pattern predicates below, wait for their own design (Design queue #59).
 
 In practice, most table columns are `Sym`. You reach for `Text` when you need to look
 *inside* a string, not just compare or group by it.
@@ -2277,6 +2296,82 @@ The vowel selects the axis, but the rank relationship is fixed by the family:
 | generate (ㅌ) | specification → n         | creates new array              |
 | ref (ㅇ)      | n → n-1+rank p (ㅡ: rank p) | positions in, items out; a position past the end is absent |
 
+#### 5.2.1 A function's item (D124)
+
+A vowel names an axis counted in the array the operator receives. When that array gains
+axes on the left, as one order becomes a log of orders, ㅏ still names the same axis, but ㅓ
+and ㅡ do not. `듣 [30, 20, 10]` is 60, the size of one order; `듣` over two orders' sides,
+`[[30, 20, 10], [50, 40, 25]]`, is 175, every side of both, where `닫` gives `[60, 115]`.
+
+A function may declare what one item of each argument looks like: a rank, written `'k`
+(D129), or a record type for one row of a table. A call lines the item up with the right end of the argument's shape;
+what is left over on the left is the stack, and the function runs once per position in it.
+
+```
+Size = {듣 x}'1              — one item is one vector, of any length (D129)
+
+Size [30, 20, 10]            — shape (3), nothing left over: runs once, 60
+Size m                       — m of shape (2, 3), (2) left over: runs twice, [60, 115]
+Size w                       — w of shape (7, 2, 3), (7, 2) left over: a 7 × 2 array
+Size 30                      — shape (), smaller than one item: a type error
+```
+
+Inside the function its parameter is exactly one item, so the vowels count in one item and
+stacking cannot move them. A function that declares nothing treats its whole argument as one
+item. With several arguments, equal leftovers pair up, an argument with no leftover is reused
+for every item of the other's (D45.9's rule, from one value to one item), and any other
+mismatch is a `domain` error. Declare functions that are reused; mark a one-off block with
+`'k`, or wrap it with `가`, which is `'1`.
+
+A signature line may declare the same item as a type, for a reader who wants to see the shape
+the function takes (D130):
+
+```
+Size : [1] Float → Float     — means the same as Size = {듣 x}'1
+Size = {듣 x}
+```
+
+If a definition has both a signature and `'k`, they must agree, or the program has a type
+error. A rank variable, as in `Avg : [n] Float → Float`, means the whole argument. A signature
+also says what a rank cannot, such as element types and one row of a table, and it never
+writes `!err`, which stays inferred (§17.2). A mark where the function is used cannot change a
+declared item: `Size'0` is a type error, and `Size'2` changes nothing.
+
+#### 5.2.2 What a function operand receives (D129)
+
+An operation that calls a function makes three choices, each in its own place:
+
+- **the path**, the axis it travels along, is named by its vowel;
+- **the pattern of calls** is its family's: map calls F once per piece; reduce calls F on
+  the running total and the next slice; scan does the same and keeps every running total;
+  order compares two slices; local hands F a window of p slices;
+- **the piece**, how much of the data F receives, is F's rank.
+
+The operation sets the largest piece: 그 the whole argument, 가 one lane, 기 one number, and
+reduce and scan the whole slice along their path. The rank only cuts that piece down. On a
+week of shipping boxes, shape (7, 2, 3) for day, box and side, with → for the axis travelled,
+■ for the axes inside one piece, and · for the axes F runs across:
+
+```
+                           day  box  side
+F'0더 week                  →    ·    ·      fold over days; F sees two numbers
+F'1더 week                  →    ·    ■      fold over days; F sees two boxes
+F'2더 week                  →    ■    ■      fold over days; F sees two whole days
+F'2 week                         ■    ■      F runs once per day
+F'1 week    = F가 week            ·    ■      once per box
+F'0 week    = F기 week            ·    ·      once per number
+F'2가 week                  a type error: 가 hands F one box, smaller than a day
+```
+
+An unmarked block sees the whole slice, as an undeclared function sees its whole argument
+(§5.2.1), and `'0` asks for single numbers. `+`, the reduce finals, and every function that
+works number by number give the same results at any piece size. The size matters for a
+function that looks at a whole piece at once: `Heavier'2더 week`, where `Heavier` keeps the
+heavier of two days, is a fold only with pieces of rank 2. Generate calls its function on
+indices, not data, and lift, ref and group call no function; they run at a rank by wrapping,
+`{…}'2 week`. Which slice select receives on arrays of rank 3 and up, and the exact slices
+for local, order, shape's pivot and combine, are open (D129.11).
+
 ### 5.3 Type classes
 
 Quality finals impose constraints on the element type. These constraints are expressed as
@@ -2382,7 +2477,7 @@ the reference interpreter checks (§5.11). Representative ones, in §5.10's nota
 
 ### 5.6 Combinator types
 
-The combinators' types are §4.1's: compose, `<<`, self and flip, over, the fork and atop
+The combinators' types are §4.1's: compose, `<<`, swap, self, over, the fork and atop
 trains, Try and the keyed-arm literal.
 
 These are unconstrained — they work on any types that satisfy the inner function's
@@ -2774,7 +2869,7 @@ written, with blocks, the first line with array-valued F and G; proved (D78).*
 **Select-select fusion**: consecutive filters compose:
 
 ```
-G니 (F니 data) = {F x and G x}니 data   — filter F then filter G = filter (F ∧ G)
+G니 (F니 data) = {(F x) ⌊ (G x)}니 data   — filter F then filter G = filter by both (⌊ is AND on Bools, D45.6)
 ```
 
 Two filters become one pass with a conjunctive predicate. *Surface; Int; checked, writing
@@ -2829,6 +2924,19 @@ On an empty input the first pass gives an empty array, which the next pass cuts 
 `{ {1} (Record {b: x.a}) }가 (Table {a: []})` is `[]`. Dispatch over a table's rows is
 covered too (D86), when F gives each group that has a row a table of its rows, with the same
 distinct column names, each column of one cell shape and one type. *Engine; proved (D81, D86).*
+
+**One rule behind the map-map conditions.** A map cuts its input into units, runs its
+function on each unit, and stacks the results. Two consecutive maps equal one map of the
+composed function when the second map's cut hands back exactly what the first map's stack
+put in, that is, when F returns the same kind of unit the map cuts into: a scalar for 기,
+a lane of one length for 가 and 거, a record with the same fields for a table's rows, and a
+group's own rows for dispatch. The conditions above are this rule applied to each unit. A list
+map in a language like Haskell never needs it, because a list of results stays a list of
+those results. An array stack merges F's results into one shape, so a result of another kind
+loses the seams between results: for 기, stacking pairs makes a matrix, and the next 기 cuts
+it into numbers, not pairs. The general form, `{G기 (F x)}기 data`, holds for an F of any result kind,
+because G's map runs on each of F's results before anything is stacked. *A restatement of
+D78 and D81; adds no law.*
 
 ### 6.4 Sort laws
 
@@ -3139,7 +3247,7 @@ become so when decomposed:
                                       sum and count are both fully incremental
                                       → mean is incrementalizable via decomposition
 
-variance = (×~.닫 ÷ 담) - 당.×~    — sum-of-squares/count - mean²
+variance = (×|.닫 ÷ 담) - 당.×|    — sum-of-squares/count - mean²
                                       all components are incrementalizable
                                       → variance is incrementalizable via decomposition
 ```
@@ -3224,7 +3332,7 @@ For quick reference, the laws most likely to be applied:
 | --------------------- | ------------------------------- | ---------------------------------- | ------------------ |
 | Map-reduce fusion     | engine law: a reduce consuming a map MAY run as one loop (§6.3, D44) | eliminate intermediate array       | engine |
 | Map-map fusion        | `G기 (F기 data) = (F.G)기 data` | compose into single pass           | Int, Float; surface, checked |
-| Filter-filter fusion  | `G니 (F니 data) = {F∧G}니 data` | single-predicate pass              | Int; surface, checked |
+| Filter-filter fusion  | `G니 (F니 data) = {(F x) ⌊ (G x)}니 data` | single-predicate pass              | Int; surface, checked |
 | Sort idempotence      | `산.산 = 산`                    | eliminate redundant sorts          | Int, Float; surface, checked |
 | Transpose involution  | `맛.맛 = id`                    | eliminate round-trip transposition (D49.4) | Int; surface, checked |
 | Sum distribution      | `닫 (A++B) = 닫A + 닫B` (Int only, D44) | parallel/incremental sum           | Int; surface, checked |
@@ -3285,6 +3393,9 @@ already tracks expression positions for train disambiguation (§4.5); this is th
 mode distinction, one level up.
 
 ### 7.2 Statement kinds
+
+*D120 moved naming and maintenance out of the endings: `=` names a value, and `:=` marks a
+source (§2.3). The declare and execute kinds below predate it and wait for the §7 rewrite.*
 
 The execution model first (D25): a program is an **unordered constellation of
 declarations** — a dependency graph, like spreadsheet cells: any textual order,
@@ -3575,7 +3686,8 @@ Garo has several ways to create anonymous functions. Use the simplest one that f
 긱 0                    — quality final + arg: for directional partially-applied ops
 (닫 ÷ 담)              — train: for point-free forks and compositions
 당.닫                    — compose: mean, then sum (dot = "then")
-×~                       — self: duplicate arg (square, double)
+×|                       — self: one arg on both sides (square, double)
+-~                       — swap: two args in the other order
 - @ 닫                   — over: transform both sides, then combine
 {x × x + 1}            — block: for arbitrary expressions that don't fit the above
 { `a ⇒ F, _ ⇒ G }      — pattern literal: branch by key (§4.8)
@@ -3649,7 +3761,7 @@ mode는 `live이다 market이 open하면     — ILLEGAL (postposed)
 Mid-pipeline guards do not exist — a sentence runs or it doesn't; dropping
 non-qualifying ROWS is the expression layer's filter job. Conditions are plain
 Bool; binding forms ("if there is a pending one, cancel IT") are deferred to the
-binding-patterns design (§19).
+binding-patterns design (Design queue).
 
 ### 7.10 Multi-clause definitions
 
@@ -3710,7 +3822,9 @@ body is a **ground table**: raw facts, the data cells of the spreadsheet:
 orders는 Table { id: Sym, status: Status, amount: Float }이다
 ```
 
-Everything with a body is **derived**. Mutation targets ground tables only; a
+Everything with a body is **derived**. D120 generalizes ground tables to sources of any
+type, bound with `:=`; a `:=` line is the swap below, spelled as a binding. Mutation targets
+ground tables only; a
 write aimed at a derived signal is a compile error — permanently rejected, not
 deferred (spreadsheets let you overwrite formula cells, and it is a famous
 corruption source; SQL's updatable views are its messiest corner).
@@ -5144,10 +5258,12 @@ dashboards — three tools collapsed into one notation.
 
 ## 10. Reactive & Incremental Semantics
 
-*Delta rules, dependency graphs, update propagation, evaluation strategy per layer. 
-How 은/는 (topic) declarations create maintained signals. How the incrementalization
-classes from §6.10 determine which signals can propagate deltas vs must recompute.
-Dependency graph construction, change propagation order, glitch-free updates.*
+What a program states is which names change (D120, §2.3). `:=` marks a source, whose
+versions come from outside the program; `=` names a value, which changes when a source its
+formula reads does. Each `:=` line is one epoch. This section is how that meaning is kept:
+the dependency graph, the epochs, absence and error. How the engine keeps a name current
+(§6.10's incrementalization laws, the fusion laws, or a DBSP-style engine) never reaches
+the program.
 
 ### 10.1 Ancestry and the two-type doctrine (D29)
 
@@ -5170,8 +5286,8 @@ with occurrence plumbing.
 (Elliott & Hudak 1997): **Behavior** — a value defined at every moment — and
 **Event** — a stream of discrete timed occurrences — are distinct types with
 distinct algebras. Every failed tradition collapsed the pair. 가로 separates them
-by grammar: 은/는 … 이다 declarations are Behaviors; the reserved trigger kind
-(하자마자/마다, §19) is the Event type, undesigned until it gets its own
+by grammar: `=` names over `:=` sources are Behaviors (D120); the reserved trigger kind
+(하자마자/마다, Design queue) is the Event type, undesigned until it gets its own
 algebra. D25's temporality rule is this doctrine, stated grammatically.
 
 **The two algebras.** The Behavior algebra is the value algebra lifted
@@ -5208,10 +5324,10 @@ writes a ground table. The ground table is the system's built-in
 Event→Behavior bridge — it latches occurrences into current state. v0 leaves
 occurrence plumbing (when scripts run) to the host environment; the future
 trigger kind is in-language authoring of those handlers, with the debounce
-toolbox imported to that side of the boundary; concurrent-writer merge (§19)
+toolbox imported to that side of the boundary; concurrent-writer merge (Design queue)
 is more occurrence sources serialized at the same point. The Event subsystem's
-future scope is asynchronous ingress only — outbound synchronous effects are
-already the script's job.
+future scope is asynchronous ingress only. Outbound effects are drivers that make an
+outside system match a value the program describes (D121, §10.7).
 
 ### 10.2 The semantic contract — value semantics per epoch (D30)
 
@@ -5284,10 +5400,11 @@ and collection-valued signals.
 
 Constellation cycles are illegal permanently, self-reference included.
 Recursion lives at the expression layer as a convergence operator —
-`Converge step seed` (placeholder name; surface deferred, §19): Kleene
+`Converge step seed` (placeholder name; surface deferred, Design queue): Kleene
 iteration inside one declaration's body, invisible to the graph.
 Array-lineage precedent: APL's power-to-convergence ⍣≡ — the fixpoint as
-combinator, not as self-reference.
+combinator, not as self-reference. `Converge` is a placeholder: the founder ruled out a word
+for it (D129.7), so convergence is to be an idiom of a power combinator, as `f⍣≡` is in APL.
 
 ```
 under_kim은 Converge {x ∪ Bosses x} (Bosses `kim)이다
@@ -5368,11 +5485,641 @@ obligation). Eager semantics deliberately narrows engine freedom relative to
 §10.2 alone: errors are part of what recompute-from-scratch means. A signal
 nothing consumes is a compile warning (dead code), never silent semantics.
 
-**Timing**: the epoch sequence is the script's statement sequence (§7.11);
+**Timing**: the epoch sequence is the script's statement sequence (§7.11), and each
+`:=` line is one epoch (D120);
 foreign clocks serialize into it via ground-table writes at the boundary
 (§10.1); v0 has a single writer. Between statements the world is quiescent.
 A transaction spanning several statements, and so several epochs, waits with
 §7.11's multi-statement transactions.
+
+### 10.7 Sinks and drivers (D121)
+
+Garo never performs an effect. A value sent to an outside system describes the state that
+system should be in, and a **driver** outside Garo makes the system match, as Haskell's
+runtime runs the IO action a pure program describes. Charts work this way (§10A.1). Sinks come
+in three kinds, by what the sink allows when the value changes:
+
+| Kind | Examples | On a new version | Needs |
+| ---- | -------- | ---------------- | ----- |
+| replace | a terminal view, a file, a status light | show the latest; skipping versions does no harm | nothing |
+| reconcile | the DOM, a chart's zoom, a mirror table in another database | patch only what differs; leave the sink's own state alone | row identity |
+| act once | an email, a payment, a post | act once per new key; a key that leaves undoes nothing | row identity, and the keys already acted on |
+
+What the outside system knows (delivery status, a zoom level, typed text) comes back as a
+`:=` source that the driver writes (D120), so a bounced email is a row a formula can read. A
+driver holds its last good state while its value is an error: it never reads an error as an
+empty desired state, which for a reconcile driver would delete everything it mirrors. Drivers
+stay small, since the logic lives in the pure core.
+
+Not decided: where drivers come from (written in Garo, or supplied by the host); how a
+program names a value's sink; row identity; and what counts as a version (D120.7).
+
+### 10.8 Sources: state and log (D122, D125)
+
+A source is one of two kinds, and the program declares which. The test: when a new report
+arrives, is the old one still true?
+
+- **State** (D122's replace): no, the new report supersedes the old. The outside reports what
+  it holds now (a text box's contents, a stock level, a window's size). Each write is a new
+  version and a step; a version equal to the last changes nothing. A state offers its current
+  value and its value one step back (§10.9). The engine may skip writes only where no
+  formula can observe the difference (D125).
+- **Log** (D122's append): yes, both stay true. The outside reports what happened (clicks,
+  messages, placed orders). Each event is a new row in a log that only grows, so two clicks
+  are two rows even when they land in one step.
+
+The same feed can be either, by use: a cursor is a state, the points of a drawn stroke are a
+log.
+
+An interactive state machine is a fold over a log, incremental for any update function
+because the log only grows. A request is a row for an act-once sink (§10.7) whose answer
+comes back as a row in a log, keyed by the request; a formula reads the answer to the
+current request, so a late answer to an old one is read by nothing. Values that change
+together are one state holding a record.
+
+A source's first `:=` line gives its version 0 (D123), so no source is uninitialized. Where
+a real starting value exists the program writes it (`query := ""`); where none exists until
+the outside reports, the first version is `` `none `` under an `Option` type
+(`` price := `none ``), and absence flows through the formulas that read it until one decides
+its meaning (§17.5). A log starts empty.
+
+Not decided: the syntax for a kind and for a source's type; a way to read earlier versions;
+keys on table sources; and the text box that is both a sink and a source (D122.4). Time is
+§10.10.
+
+### 10.9 Triggers: one step back (D125)
+
+A trigger depends on the path, not only on where things ended up: stock that reads
+12, 8, 12, 8, 12 drops below 10 twice, and stock that stays at 12 never does, though both end
+at 12. A trigger reads one step back and no further:
+
+- **A crossing** compares a condition now with its value one step back, such as reorder when
+  stock drops below 10, or email when an order's status becomes `shipped`. Every write to a
+  state is a step, so the 8 in 12, 8, 12 is seen. Over a log, a crossing is a fold over its
+  rows. Acting at that moment is an act-once sink (§10.7).
+- **Debounce and timeouts** remember only a log's newest row: search 300 ms after the last
+  keystroke, alert when no heartbeat has arrived for five minutes.
+
+Anything further back is history and needs a log: the price an hour ago, the last ten
+readings, when stock went below 10, or the totals as of the last click. A remembered value
+must be recomputable from the sources' contents (D30), and no formula writes a source (D28).
+
+No rule can see a change the outside never reported: a level polled once a minute has one
+version per minute. Open (D125.8): program memory, meaning a value kept from a past moment
+such as the totals as of the last click; the spelling of the words that read one step back;
+and several sources set in one step. Time is §10.10.
+
+### 10.10 Time (D126)
+
+`now` is a source, written by a clock driver (D29). A value that depends on time changes only
+when the clock is written, and the engine writes it only at the moments some formula could
+notice.
+
+`now` may appear only as one side of a comparison, against an expression that does not
+mention `now`:
+
+```
+overdue = orders where now > placed + 3 days and no shipment yet     — illustrative syntax
+```
+
+A comparison exactly equivalent to one with `now` alone on a side is accepted and rewritten:
+`now - placed > 3 days` is read as `now > placed + 3 days`. Anything else, such as `now`
+appearing twice or `now - placed` with no comparison, is refused with a hint (D126.13).
+
+The other side is a deadline. For an order placed Monday at 9:00 it is Thursday at 9:00, and
+the engine writes the clock exactly then. It keeps the deadlines sorted and sleeps until the
+earliest, so between deadlines nothing runs. Writing the clock at any other instant would
+change no answer, so skipping those instants is D125's license extended to time. Debounce is
+a deadline that moves:
+
+| Keystroke at | Deadline for "send once `now ≥` the newest keystroke's time + 300 ms" |
+|---|---|
+| 0 ms | 300 ms |
+| 120 ms | 420 ms |
+| 250 ms | 550 ms, when the search goes out |
+
+A value that flows, such as a progress bar filling over two seconds, has no deadline, and the
+rule refuses computing it from `now`. The test is whether the exact moment matters. If only a
+rate matters, a driver supplies it: a source's driver polls, a sink's driver animates a
+description ("fill from 0 to 1 over 2 seconds"), and a frame driver appends one row per frame
+to a log when the program must compute each frame. Reading a row's time is not reading `now`.
+
+Every log row carries two stamps, supplied with the clock: when it arrived, stamped by the
+engine, and when it happened, which defaults to the arrival and which a driver supplies when
+it knows better (a carrier's reported delivery time). The stamps sit beside the row's
+columns, not among them; a program that wants them in its data copies them into columns.
+There is one clock, and the two kinds of time exist only as data.
+
+Each run picks the clock's driver. A live run uses the machine's clock. A backfill uses a
+replay driver that feeds the logs' rows in order and moves `now` along their stamps. In the
+order things happened, it shows what was true then; in the order they arrived, what was known
+then. A decision that must not act on late data compares with a driver's report of how far
+its data is complete, an ordinary state, instead of `now`.
+
+Calendars and zones are §10.11 (D127), and clock jumps §10.12 (D128). Open (D126.12): the
+syntax.
+
+### 10.11 Calendars (D127)
+
+The core keeps absolute time: instants, durations, and dates with no zone (D72). In the core a
+day is 24 hours, so `placed + 3 days` means 72 hours.
+
+Human calendars live in a library: zones, local dates and times, rounding an instant to the
+start of its minute, hour, day, week or month in a zone, and calendar arithmetic such as the
+same local time three calendar days later. Calendar math is pure once the zone rules are
+given. The library pins one release of the IANA time zone database, so every run gives the
+same answers. Garo has no modules yet, so how a program imports the library is open.
+
+A function may take `now` if it also declares when its result next changes. The library's
+functions come in pairs: `start_of_day(t, zone)`, and a partner giving the next midnight
+after t. The engine calls the partner to set its deadline, as it reads a comparison's other
+side (§10.10). Each pair obeys a law: the result stays the same from t until the partner's
+answer.
+
+```
+today        = start_of_day(now, Berlin)                       — illustrative
+placed_today = orders where placed ≥ today
+label        = start_of_minute(now) - placed, in minutes
+report       = once now ≥ at_time(today, 9:00, Berlin), one report keyed by today
+```
+
+The report sink acts once per new key, so it sends one report a day. The library puts 9:00
+right on the day clocks spring forward, where `today + 9 hours` would give 10:00.
+
+Open (D127.11): programs writing their own pairs, imports, a default zone, and the first day
+of a week.
+
+### 10.12 Clock jumps (D128)
+
+Two things move a machine's clock. **Sleep** means real time passed while nothing watched. On
+waking, the engine writes the clock at each missed deadline in order, as a replay does, so a
+laptop that sleeps from Monday evening to Wednesday morning still sends Tuesday's 9:00
+report, late. Collapsing the gap would make results depend on whether the machine slept.
+
+**A correction** means the clock was wrong and no time passed. The engine keeps two clocks:
+an elapsed clock that never jumps and counts through sleep, and the wall clock. Every arrival
+stamp also records the elapsed clock. A comparison anchored on an arrival stamp plus a
+duration is measured in elapsed time since that stamp; everything else, including calendar
+moments and times from other systems, uses the wall clock. Say a sync moves the clock forward
+an hour one minute after a heartbeat:
+
+- "alert once `now ≥` the heartbeat's arrival + 5 minutes" still waits four more minutes;
+- "send the report once `now ≥` today at 9:00" follows the corrected wall clock.
+
+Users see one `now`. The engine can choose a clock per comparison because `now` appears only
+in comparisons and in functions that declare when their result next changes. The visible
+arrival stamp stays the wall reading, so after a backward correction a later row can show an
+earlier arrival; the order of steps stays the true order of arrival.
+
+None of this closes off decentralized systems. The clock policy belongs to the engine, and
+stamps that put causes before effects across machines, hybrid logical clocks, would be a later
+change to the happened stamp. Open (D128.11): whether a late action is still worth taking, and
+who acts when two machines both see a deadline.
+
+## 10A. Visual Operators — the Visual Table
+
+*Status: a first design, worked out on 2026-12-04. Every part is marked. **Decided** parts
+cite their decision (D114–D119). **Proposed** parts are the agent's, and wait for the
+founder's ruling. **Kept** parts follow from rules the spec already has. §10A.13 lists what
+was considered and dropped, and §10A.14 the open questions. The survey this design starts
+from is `packages/garo/documentation/visual_grammar_survey.md`. A prototype that draws 38
+charts from it is `packages/garo/documentation/chart_specimens/index.html`.*
+
+### 10A.1 What the visual layer is
+
+**Decided (D114).** Garo gets operators whose result describes a picture instead of computing
+a value. The description is data: declarative, inspectable, and transformable like any other
+value. It is not an image. Renderers draw it: a terminal in ASCII, a browser in SVG, or a
+hand-off to Mermaid, Vega-Lite or Graphviz, which do their own drawing.
+
+These operators form a second periodic table, the **visual table**, built from jamo the
+computing table leaves free. A chart is composed from small parts, not named by one
+syllable. So the parts that make a bar chart also make a bar-and-line chart, sibling bars or
+a scatter plot. Common charts are **idioms**: short, known phrases built from those parts.
+
+**Proposed.** The description has two levels:
+
+1. The **semantic spec**: marks, encodings, scales and view settings, and for diagrams the
+   items, links and the name of a layout. Translators to Vega-Lite, Mermaid and Graphviz read
+   this level.
+2. The **scene table**: every mark positioned, one row per mark and one column per channel
+   (`mark`, `x`, `x2`, `y`, `y2`, `fill`, `text`, …). SVG and terminal renderers read this
+   level. Because it is a table, Garo's own operators work on the picture: a program can
+   filter marks, join labels onto them or count them.
+
+Lowering a chart from the first level to the second is scales plus adjustments, which Garo
+computes itself. Lowering a diagram needs a layout algorithm, from a library or from the
+target.
+
+### 10A.2 Rules the design keeps
+
+**Kept.** These follow from rules the spec already has:
+
+1. **A syllable means what its parts mean** (D39, the compositional law). Resemblance to a
+   Korean word is a coincidence, and no syllable is a word-glyph. So 색 (saek, "color")
+   cannot mean color: it is ㅅ ㅐ ㄱ, an order operator. A Korean word may help pick a letter,
+   as a memory aid, but it never supplies the meaning.
+2. **A vowel means the same in both tables.** On a table it names the units it names on a
+   matrix (D63). With a list parameter, it picks the axis the list runs along (D106).
+3. **Converting is explicit** (§2.2.2, principle 17). The visual layer never infers a reshape
+   from the data.
+4. **Types come before data** (D76). One rule per syllable computes the result's type from
+   the input types and the parameter values, never from the data.
+5. **The expression grammar has no particles** (§7; D18, particles fill declared slots and
+   never make new ones). So a channel cannot be a particle phrase such as `c.pop를 크기로`.
+6. **Application runs rightward** (§14.2): `F G x = F (G x)`, so a syllable's data is
+   everything to its right.
+
+**Decided.** Two more rules come from the founder:
+
+7. **Drawing never computes** (D115). Sums, counts, bins, ranks and running totals are data
+   work, done in Garo before the chart.
+8. **What every layer must agree on belongs to the whole chart** (D117). Layers share axes, a
+   coordinate system, guides and panels. A per-layer setting would let two layers disagree
+   about one axis, so these are view operators (§10A.9), not finals.
+
+### 10A.3 Three levels
+
+**Decided.** Channels (D116) and view operators (D117) are apart from the syllables that draw.
+
+| Level | Written as | Acts on | Example |
+| --- | --- | --- | --- |
+| Layer | a mark syllable: initial, vowel, final | data, giving a layer | `때 t.region t.total`: a bar per key |
+| Channel | a ㅉ syllable | a layer, giving a layer | `쯫 c.region …`: a color per mark |
+| View | a name, for now | a chart, giving a chart | `Flip …`, `Facet …` |
+
+**Proposed.** Layer and Chart are separate types. `&` joins layers on shared axes, and view
+operators come last. So an idiom (a named phrase, such as a dumbbell) returns a layer, which
+stays open to channels and to more layers.
+
+### 10A.4 The slots of a mark syllable
+
+**Decided (D115).** The initial picks the mark. The vowel keeps its computing meaning. The
+final adjusts the marks, and keeps its quality's meaning where one fits: ㄷ (additive)
+stacks, and ㅇ (normalized) stacks to 100%. No final does data work, so the cardinality final
+ㅁ (count) has no visual meaning.
+
+**Proposed.** ㅈ (index) sets siblings side by side, and ㅍ (absence-aware) connects a series
+across absent values. The finals a pair takes follow from what it draws. Stacking needs
+several series at one position. ㅈ needs siblings to set apart. ㅍ needs a connected series:
+a line or an area.
+
+| Final | On a mark | Its quality in the computing table | Status |
+| --- | --- | --- | --- |
+| none | drawn as is | | decided (D115) |
+| ㄷ | stacked | additive | decided (D115) |
+| ㅇ | stacked to 100% | normalized | decided (D115) |
+| ㅈ | siblings side by side | index (position) | proposed |
+| ㅍ | connected across absent values | absence-aware | proposed |
+
+The quality finals ㄱ ㄴ ㄹ ㅁ ㅅ have no visual meaning. ㄹ (multiplicative) first meant log
+scale, and D117 moved log to the whole chart.
+
+### 10A.5 Initials: six marks and the channel family
+
+D11 kept seven consonants out of the computing table as reserved design space: the tense
+ㄲ ㄸ ㅃ ㅆ ㅉ and the aspirated ㅋ ㅍ. The visual table uses all seven.
+
+**Decided (D116).** ㅉ is the channel family (§10A.7). There is no arc mark. An arc is a rect
+drawn under `Polar`, as in Wilkinson's grammar and ggplot2. A pie is one bar stacked to
+100%, drawn in polar coordinates: `Polar 뜽 os.name os.share`. Donut, rose and sunburst
+charts follow the same way.
+
+**Proposed.** The other six initials are the marks, grouped by how much of the plane one mark
+covers:
+
+| Initial | Mark | Group |
+| --- | --- | --- |
+| ㅆ | point | marks at a spot |
+| ㅋ | text | marks at a spot |
+| ㄲ | line | marks along a path |
+| ㅍ | rule: a straight segment between two positions | marks along a path |
+| ㄸ | rect: a bar, a cell or a tile | marks that fill |
+| ㅃ | area | marks that fill |
+
+### 10A.6 Vowels on a mark
+
+**Decided (D115, D119).** The vowels keep their computing meanings (D115). Under ㅔ a mark
+draws one series per group, on one chart (D119).
+
+| Vowel | Word | On a mark |
+| --- | --- | --- |
+| ㅣ | each | one mark per element |
+| ㅡ | whole | everything as one series |
+| ㅏ | rows | one series per row |
+| ㅓ | columns | one series per column |
+| ㅗ | outer | the row × column grid |
+| ㅜ | inner | matched items of two arrays: x and y, or two ends |
+| ㅐ | keyed | key → category position |
+| ㅔ | grouped | one series per group, on one chart (§10A.8) |
+| ㅢ | unassigned (D129) | unassigned |
+
+**Proposed.** Which pairs have a meaning, and which finals each takes. Initials run down and
+vowels across; a dot marks a pair with no meaning yet. There are 42 live pairs, 36 for marks
+and 6 for channels. With their finals they make 129 syllables: 93 that draw and 36 that set a
+channel.
+
+| | ㅣ each | ㅡ whole | ㅏ rows | ㅓ columns | ㅗ outer | ㅜ inner | ㅐ keyed | ㅔ grouped | ㅢ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| point ㅆ | 씨 | 쓰 | 싸 | 써 | 쏘 | 쑤 | 쌔 | 쎄 | · |
+| text ㅋ | 키 | · | · | · | 코 | 쿠 | 캐 | 케 | · |
+| line ㄲ | · | 끄 | 까 | 꺼 | · | 꾸 | 깨 | 께 | · |
+| rule ㅍ | 피 | · | · | · | · | 푸 | 패 | 페 | · |
+| rect ㄸ | 띠 | 뜨 | 따 | 떠 | 또 | · | 때 | 떼 | · |
+| area ㅃ | · | 쁘 | 빠 | 뻐 | · | 뿌 | 빼 | 뻬 | · |
+| channel ㅉ | 찌 | 쯔 | 짜 | 쩌 | · | · | 째 | 쩨 | · |
+
+| Pair | Draws | With finals |
+| --- | --- | --- |
+| 씨 (ssi) | a dot per element, placed by its value or by a layout | 씾 (siblings side by side) |
+| 쓰 (sseu) | the whole array as one series of dots | none |
+| 싸 (ssa) | one series of dots per row | 싿 (stacked), 쌎 (siblings side by side) |
+| 써 (sseo) | one series of dots per column | 썯 (stacked), 썾 (siblings side by side) |
+| 쏘 (sso) | a dot in every cell of the row × column grid | none |
+| 쑤 (ssu) | x from one array, y from the other: a scatter plot | none |
+| 쌔 (ssae) | a dot per key, at its category | 쌛 (stacked), 쌪 (siblings side by side) |
+| 쎄 (sse) | one series of dots per group, on one chart | 쎋 (stacked), 쎚 (siblings side by side) |
+| 키 (ki) | a label per element, placed by a layout | 킺 (siblings side by side) |
+| 코 (ko) | a value written in every grid cell; alone, a table | none |
+| 쿠 (ku) | a label at each matched pair of items | 쿶 (siblings side by side) |
+| 캐 (kae) | a label per key, at its category | 캦 (siblings side by side) |
+| 케 (ke) | one series of labels per group | 켖 (siblings side by side) |
+| 끄 (kkeu) | one line through the whole array | 끞 (connected across absent values) |
+| 까 (kka) | one line per row | 깓 (stacked), 깡 (stacked to 100%), 깦 (connected across absent values) |
+| 꺼 (kkeo) | one line per column | 껃 (stacked), 껑 (stacked to 100%), 껖 (connected across absent values) |
+| 꾸 (kku) | a line through matched (x, y) pairs, in row order | 꿒 (connected across absent values) |
+| 깨 (kkae) | a line across the keys, in key order | 깯 (stacked), 깽 (stacked to 100%), 꺂 (connected across absent values) |
+| 께 (kke) | one line per group, on one chart | 껟 (stacked), 껭 (stacked to 100%), 껲 (connected across absent values) |
+| 피 (pi) | a rule per element, across the whole plot | none |
+| 푸 (pu) | a rule between matched items of two arrays: an edge | none |
+| 패 (pae) | a rule per key, between its values | 팾 (siblings side by side) |
+| 페 (pe) | one series of rules per group | 펮 (siblings side by side) |
+| 띠 (tti) | a bar per element, in order | none |
+| 뜨 (tteu) | the whole array as one bar | 뜯 (stacked), 뜽 (stacked to 100%) |
+| 따 (tta) | one series of bars per row | 딷 (stacked), 땅 (stacked to 100%), 땆 (siblings side by side) |
+| 떠 (tteo) | one series of bars per column | 떧 (stacked), 떵 (stacked to 100%), 떶 (siblings side by side) |
+| 또 (tto) | a cell for every row × column pair: a heatmap | none |
+| 때 (ttae) | a bar per key | 땓 (stacked), 땡 (stacked to 100%), 땢 (siblings side by side) |
+| 떼 (tte) | one series of bars per group, on one chart | 뗃 (stacked), 뗑 (stacked to 100%), 뗒 (siblings side by side) |
+| 쁘 (ppeu) | the area under the whole array | 쁲 (connected across absent values) |
+| 빠 (ppa) | one area per row | 빧 (stacked), 빵 (stacked to 100%), 빺 (connected across absent values) |
+| 뻐 (ppeo) | one area per column | 뻗 (stacked), 뻥 (stacked to 100%), 뻪 (connected across absent values) |
+| 뿌 (ppu) | the area under matched (x, y) pairs | 뿦 (connected across absent values) |
+| 빼 (ppae) | an area across the keys, in key order | 뺃 (stacked), 뺑 (stacked to 100%), 뺖 (connected across absent values) |
+| 뻬 (ppe) | one area per group, on one chart | 뻳 (stacked), 뼁 (stacked to 100%), 뼆 (connected across absent values) |
+
+### 10A.7 Channels: the ㅉ family
+
+**Decided (D116).** The initial ㅉ says the syllable sets a channel. Its final says which
+channel, and its vowel says how the values line up with the marks. A channel syllable takes
+one parameter, then a layer, as `긷 1 x` takes 1 and then x. Its data is everything to its
+right, so channels stack in front of a layer with no parentheses:
+
+```
+쯫 c.region 쯬 c.pop 쑤 c.income c.life   — bubble chart: color and size per point
+찣 `pink 찥 0.3 쑤 cars.weight cars.mpg   — every point pink, at 30% opacity
+짳 [`green, `orange, `blue] 꺼 sales      — one color per product's line
+쨏 highlight 때 t.region t.total          — the bar keyed south in pink
+```
+
+| Final | Channel | Memory aid for the letter only |
+| --- | --- | --- |
+| ㅊ | color | 칠 (chil, "paint") |
+| ㅋ | size | 크기 (keugi, "size") |
+| ㅌ | opacity | 투명 (tumyeong, "transparent") |
+| ㅎ | shape | 형태 (hyeongtae, "form") |
+| ㅆ | texture | 씨줄 (ssijul, "weft") |
+| ㅂ | angle | 방향 (banghyang, "direction") |
+
+None of these is a quality final, so none clashes with a computing meaning.
+
+Six channels are enough. Bertin's visual variables are position, size, value (lightness),
+texture, color, orientation and shape; transparency was added later, and Vega-Lite's
+encodings agree. The others are covered elsewhere:
+
+- Position comes from the mark's vowel and its arguments.
+- Lightness and saturation are part of color. The color scale chooses between them, and
+  scales belong to the chart.
+- Label text is the text mark's own data.
+- Stroke width is size on a line or a rule. Fill versus stroke is decided by the mark.
+- Tooltip and link are interaction, out of scope for now.
+- Key, order and detail come from the vowels and from the data's order. A keyed (ㅐ) layer's
+  key is the identity a live view needs to match a mark across updates (§10).
+
+The cost: at the end of a syllable ㅊ, ㅌ, ㅎ and ㅆ all sound like t. So 찣 (color),
+찥 (opacity), 찧 (shape) and 찠 (texture) are all pronounced jjit. The computing table has the
+same problem with ㄷ, ㅅ and ㅈ. The family also uses six of the seven simple finals that
+were free.
+
+**Decided (D118).** The vowel follows the computing table's rule for a list parameter (D106),
+as the interpreter's signatures give it:
+
+| Vowel | The parameter | Computing precedent |
+| --- | --- | --- |
+| ㅣ | a single value, which every mark gets. A list is refused, since a mark takes one value. | `긷 [10, 20] [1, 2]` is `[[11, 21], [12, 22]]`: under ㅣ each element meets the whole list, which adds an axis |
+| ㅡ | shaped like the data: one value per mark | `귿 q x` pairs q with the whole array |
+| ㅏ | one row's worth, repeated down every row: entry j goes to every mark in column j | `갇 [10, 20] m` adds the list along each row |
+| ㅓ | one column's worth, repeated across every column: entry i goes to every mark in row i | `걷 [10, 20] m` adds the list down each column |
+| ㅐ | a key → value table; keys it does not name keep the default | keyed forms look up by key |
+| ㅔ | one value per group | grouped forms give one result per group |
+
+A single value means the same under ㅣ, ㅏ, ㅓ and ㅡ. ㅗ, ㅜ and ㅢ have no channel meaning.
+The ㅏ row reads backwards at first, since `짳` gives one color per column. It is the reading
+of `갇`, so there is one rule to learn.
+
+**Proposed.** Set on joined layers, a channel fills every layer that has not set its own, like
+a chart-wide aesthetic in ggplot2.
+
+### 10A.8 Groups and long data
+
+**Decided (D119).** Query results usually arrive long: one row per observation. Under ㅔ a
+mark reads groups and draws one series per group, on one chart, so long data needs no pivot.
+The groups come from a partition, as in the computing table:
+
+```
+p = 첮 long.product long             — partition the rows by product
+께 long.month[p] long.amount[p]      — one line per product
+뗒 long.region[p] long.sales[p]      — with p = 첮 long.year long: each year's bars side by side
+```
+
+The partition's keys name the series, which gives the legend. Only ㅔ forms take groups (D76),
+so an ungrouped array under ㅔ is a type error. ㅔ takes the same finals as ㅏ and ㅓ, since it
+too puts several series on one plane.
+
+Small multiples are the view operator `Facet`, which gives each group its own panel:
+`Facet 께 byRegion`. `Facet` belongs to the chart by rule 8: every layer must agree on which
+panel it is in. A layer with no groups is drawn in every panel.
+
+**Proposed.** A form with two group arguments takes x first and y second, as ㅜ's two-array
+form does.
+
+### 10A.9 View operators
+
+**Decided (D117, D119).** `Log` is a view operator, beside the coordinate systems (D117).
+`Flip` stays a name for now; it is not respelled as a syllable (D117). `Facet` gives each
+group its own panel (D119).
+
+**Proposed.** The full set, every name a placeholder:
+
+| Kind | Operators |
+| --- | --- |
+| Coordinates and scales | `Flip`, `Polar`, `Log` |
+| Guides | `Bare`: no axes, gridlines or legend |
+| Panels | `Facet` |
+| Diagram layouts | `Layered`, `Sankey` |
+
+A view operator takes everything to its right: `Flip 때 plan.task plan.start plan.end`.
+`Log` names its axis by what the axis measures, not by direction, so it commutes with `Flip`.
+Layouts stay names: the set is open (tree, force, treemap, …), and each is an algorithm, not
+a slot.
+
+### 10A.10 Layering and application
+
+**Kept (§14.2).** A syllable's data is everything to its right, so every layer but the last
+needs parentheses:
+
+```
+(때 m.month m.revenue) & 깨 m.month m.target                              — bar and line
+Flip (패 c.city c.y2016 c.y2026) & (쌔 c.city c.y2016) & 쌔 c.city c.y2026   — dumbbell
+Layered (쯯 steps.kind 씨 steps.id) & 푸 flow.from flow.to                — flowchart
+```
+
+Without the parentheses, `패 c.city sides & 쌔 …` parses as `패 c.city (sides & 쌔 …)`.
+
+**Kept.** An idiom cannot take modifiers glued to it, the way an open syllable takes a
+function operand (`+다`). That gluing forms a syllable, and it is defined only for Hangul open
+syllables. An idiom takes channels and view operators by ordinary prefix application, or by a
+pipe (D113: a value before a dot is a pipe, the data first).
+
+**Proposed.** `&` is the layering symbol. It is a placeholder.
+
+### 10A.11 Types
+
+**Proposed.** A visual syllable gets a signature in §5.10's notation, like a computing cell.
+Its vowel fixes the shape it reads, as §2.2.1 says for the computing side:
+
+```
+까 : [n≥1] α → Layer               — each row is one line; x is the position in the row
+까 : Table {…} → Layer             — each row is one line; x is the column names; one shared column type
+때 : [1] κ → [1] α → Layer !err    — keys, then values; their lengths must agree
+께 : Groups of [1] α → Groups of [1] β → Layer
+짳 : [1] γ → Layer → Layer !err    — one value per position in a row
+```
+
+To check a channel, a layer remembers its data's kind and rank, and its partition when it is
+grouped: `Layer [2]`, not just `Layer`.
+
+The rule branches on types (kind, rank, element type, schema) and never on data. So one
+syllable can take both a matrix and a wide table, which hold the same cells (§2.2.2). It never
+guesses a reshape. A long table (team: Sym, week: Int, rank: Int) under `까` is a static type
+error, because ㅏ reads a row as an array only when the columns share one type. The fix is
+explicit: pivot it, `까 (맴 [`team, `week, `rank] long)`, or read its groups under ㅔ.
+
+There is no single standard data shape, such as Vega-Lite's long table. The vowels are Garo's
+shape vocabulary. One standard shape would leave ㅏ ㅓ ㅗ ㅜ with nothing to say about charts,
+and every chart would name its columns as strings.
+
+### 10A.12 Specimens and a first slice
+
+The prototype at `packages/garo/documentation/chart_specimens/index.html` draws 38 charts and
+the whole visual table. Some of its spellings:
+
+| Chart | Spelling |
+| --- | --- |
+| Bar chart | `때 t.region t.total` |
+| Stacked bars | `땓 t.region t.sales` |
+| Sibling bars | `땢 t.region t.sales` |
+| Lines, one per column | `꺼 sales` |
+| Lines from a long table | `께 long.month[p] long.amount[p]` |
+| Scatter plot | `쑤 cars.weight cars.mpg` |
+| Bubble chart | `쯫 c.region 쯬 c.pop 쑤 c.income c.life` |
+| Heatmap | `또 traffic` |
+| Pie | `Polar 뜽 os.name os.share` |
+| Gantt chart | `Flip 때 plan.task plan.start plan.end` |
+| Small multiples | `Facet 께 byRegion` |
+| Sparklines | `Bare Facet 께 byStock` |
+| Log scale | `Log 꺼 cases` |
+| Sankey | `Sankey 쯬 f.amount 푸 f.from f.to` |
+| Sequence diagram | `(피 actors) & (푸 msgs.from msgs.to) & 쿠 msgs.from msgs.to msgs.text` |
+
+**Proposed.** A first slice to build:
+
+- Marks: point, text, line, rule, rect and area.
+- Finals: stacked (ㄷ), stacked to 100% (ㅇ) and side by side (ㅈ).
+- Channels: color, size and opacity (ㅊ ㅋ ㅌ), under ㅣ ㅡ ㅏ ㅓ ㅐ.
+- Scales: linear, log, time, band, categorical color and sequential color.
+- Composition: layering with `&`, and `Facet`.
+- View operators: `Flip`, `Log`, `Polar` and `Bare`.
+- Renderers: a terminal renderer and Vega-Lite JSON.
+
+That slice draws most charts in the survey's §5.1–§5.4. Four wait on statistics transforms
+Garo lacks (Design queue, TODO list): the density plot, the box plot, the violin and the trend line. Others need
+what the slice leaves out: the stream graph's centered stack, the step interpolation of step
+lines and ECDFs, a combo chart's independent y scales, the scatter-plot matrix's repeat over
+pairs of fields, and a strip plot's jitter, which needs randomness. Pies come with `Polar`.
+Diagrams and layouts come after.
+
+### 10A.13 Alternatives considered and dropped
+
+| Alternative | Why it was dropped |
+| --- | --- |
+| A channel as a particle phrase, `c.pop를 크기로` | The expression grammar has no particles (§7, D18). |
+| Channels in sentence syntax | It works, but it cannot define an idiom, and it needs channel names. The founder was "not a huge fan of it". |
+| Modifiers glued onto an idiom, as `+다` glues an operand | Gluing forms a syllable, and it is defined only for Hangul open syllables. |
+| Korean words as glyphs, such as 색 (saek) for color | D39: meaning comes from the slots. |
+| One or two "draw" initials, with the mark on a compound vowel | One reserved initial per mark fits (D115). |
+| A vowel of its own to mark a syllable as visual | The initial already does; the vowels keep their meanings (D115). |
+| An arc mark on ㅉ | An arc is a rect under `Polar` (D116). |
+| A count final ㅁ | Counting is data work (D115). |
+| A log final ㄹ on each layer | Every layer shares the scale (D117). |
+| `Flip` spelled 맛 (mat, transpose) | Deferred: "Keep Flip for now" (D117). |
+| Channel vowels as "which marks share one value" (ㅏ each row, ㅡ a fixed style) | It contradicted D106 (D118). |
+| ㅔ as one small chart per group, on a layer | Layers must agree on panels (D119). |
+| One standard data shape, as in Vega-Lite | The vowels are the shape vocabulary (proposed, §10A.11). |
+
+### 10A.14 Open questions
+
+1. **Record or table.** Is a chart a record (the semantic spec) or a table (the scene)? The
+   proposal says both, at the two levels, with lowering as an ordinary function between them.
+2. **Guides.** How do axes and legends get defaults? Vega-Lite derives them from the encodings
+   and scales, so they appear only when overridden. Garo should too.
+3. **First renderer.** A terminal renderer needs no dependency and suits the CLI. Vega-Lite
+   JSON reaches the browser quickly. Both read the same description.
+4. **Diagram layout.** Write a layered layout in Lean, or hand diagrams to Graphviz, D2 or
+   Mermaid and accept their coverage?
+5. **Statistics.** Quantiles, density and regression are missing (Design queue, TODO list). Density plots, box
+   plots, violins and trend lines wait on them.
+6. **The six marks.** Which consonant draws which mark is proposed, not ruled (§10A.5).
+7. **The live pairs.** Which pairs have a meaning, and which finals each takes, is a first
+   guess (§10A.6). ㅡ on a rule and ㅗ on a line (contours) have none yet.
+8. **ㅢ**, unassigned since D129, has no visual meaning.
+9. **Argument order.** Forms with two arguments take x first and y second, copying ㅜ. No
+   rule in either table settles it. Forms with three, such as a Gantt bar's key, start and
+   end, need the same rule.
+10. **View operators.** Every name is a placeholder. Do any get syllables, such as `Flip` as
+    맛? Can a channel follow a view operator?
+11. **`Log` on a scatter plot**, where both axes measure: which axis does it mean?
+12. **Color scales.** Hue or lightness, sequential or diverging. A scale belongs to the chart,
+    but no view operator sets one yet.
+13. **The `&` symbol** is a placeholder.
+14. **Rank 3 and up** under a mark: refuse it, or draw one series per lane?
+15. **Homophone channels.** Accept that 찣, 찥, 찧 and 찠 sound alike, or move some channels to
+    cluster finals?
+16. **Layer and Chart types.** What exactly a Layer's type carries, and how a view operator's
+    type is written.
+17. **Labels in diagrams.** `쿠 msgs.from msgs.to msgs.text` writes each label at its arrow's
+    middle, by analogy with `푸`. That is a guess.
+18. **Defining idioms.** An idiom such as a dumbbell is a function of its data that returns a
+    layer. 하고 pipelines exist only in statement bodies, so an idiom would be a block or a
+    named function. Neither has been tried.
+19. **What is still free.** No initial is free. The vowel ㅢ, the twelve compound vowels
+    (ㅑ ㅕ ㅛ ㅠ ㅒ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ), the final ㄲ, the eleven cluster finals
+    (ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ) and the quality finals ㄱ ㄴ ㄹ ㅁ ㅅ on a mark remain.
+    What should they be kept for?
+20. **The other marks.** The survey lists thirteen marks. A tick is a short rule, an arc a
+    rect under `Polar`, a straight link a rule (`푸`), and a diagram node a point with a shape
+    channel (`쯯`). Polygon (maps and contours), image, curved links and group (a container
+    such as a swimlane) have no initial, and every initial is taken.
 
 ## 11. Mechanical Sympathy Algebra (MSA)
 
@@ -5523,21 +6270,33 @@ bridge between dense mode (vowel shortcuts, positional arguments) and readable m
 (named axes, explicit roles). Both are valid Garo; the same computation can be written
 either way.
 
-### 14.6 Monadic and dyadic operations
+### 14.6 Monadic and dyadic operations (D8)
 
-Every Garo function can be monadic (one argument) or dyadic (two arguments), determined
-by context:
+Every Garo function takes a fixed number of arguments, and context never changes it (D8,
+amended 2026-12-10):
 
-- **Monadic**: prefix syllable operator with one argument: `닫 x`
-- **Dyadic**: infix between two arguments: `A + B`, `x 조+ y`
+- **Syllables** each have one form, listed in §18. Most take one data argument (`닫 x`,
+  `긱 0 x`). Keyed syllables (except shape's pivot and unpivot), outer and zip syllables,
+  and every lift and combine syllable take two (`골 x y`, `댇 key col`). Generate syllables
+  take only a parameter (`탇 4`). A syllable is written before its arguments, two-argument
+  syllables included: `골 x y`, never `x 골 y`.
+- **The vowel picks the related form.** Where APL gives one glyph a one-argument and a
+  two-argument meaning, Garo gives the second meaning a neighboring syllable whose vowel names
+  how the two relate: `닫 x` sums, and `댇 key x` sums per key.
+- **Primitives** are dyadic and sit between their arguments: `A + B`.
 - **Explicit roles**: particles label arguments: `A를 B와 잼한다` (A-OBJ B-CONJ combine-do)
+
+Combinators follow the same rule (D131): swap, `x F~ y`, takes two arguments and is
+`y F x`, and self, `F| x`, takes one and is `x F x` (§4.3).
 
 ### 14.7 Summary of evaluation rules
 
 1. **Pipelines** (하고 chaining): left-to-right. Each stage consumes the result of the
    previous stage.
 2. **Trains** (parenthesized groups): fork/atop semantics. `(F G H) x = (F x) G (H x)`.
-3. **Syllable operators**: prefix, consume one argument to the right.
+3. **Syllable operators**: prefix, each with a fixed number of arguments (§14.6). Each
+   argument is a whole value, so a first argument that starts with a syllable runs to the
+   end: write `골 (턷4) 턷4`, not `골 턷4 턷4`.
 4. **Infix functions**: right-to-left, no precedence. Each function consumes everything
    to its right. Use parens to isolate subexpressions.
 5. **Particles**: override positional evaluation. Explicit argument binding and named-axis
@@ -5719,7 +6478,7 @@ control flow. Try reifies only the kinds a program can see (§17.3); a type or s
 error is a formation error (§17.9) and is never caught. The kind is a `Kind` value, and
 `Kind` is non-exhaustive, so dispatch over it needs an else arm:
 `` { `ok v ⇒ v, `err k ⇒ { `domain ⇒ 0, _ ⇒ -1 } k } ``. `?` modifies the function
-after it, as `~` modifies the one before (D70).
+after it, as `~` and `|` modify the one before (D70).
 
 **Row-scoped errors are an idiom, not a construct**: `Try F` is total, so
 mapping it can never poison a signal —
@@ -5732,7 +6491,7 @@ F기 prices          — one bad row: the whole signal errors (the dark default)
 — and recovery is a QUERY with existing machinery (filter the `err rows,
 깊 them, 첮 by tag, 담 failures). **Unmarked recovery is forbidden
 permanently** (the Hold visibility doctrine: if it exists, the word is in
-the code). 가로 has no keywords: Try joins the combinator tier (. ~ @ trains
+the code). 가로 has no keywords: Try joins the combinator tier (. ~ | @ trains
 <<), spelled **?** (D42): `?F ≡ Try F`; "Try" remains its prose name.
 
 ### 17.7 Error identity — deterministic first-error (D41)
@@ -5767,7 +6526,7 @@ HOST, which is the v0 handler. This is the mature orchestrator pattern
 not a stopgap. Future: statement-level rescue + triggers + retry/accumulate
 policies are ONE effects-shaped handler design (a trigger is a handler for
 occurrences; rescue is a handler for failures), gated on the
-product-identity question (§19). Non-foreclosure: the Tier-2 wall IS a
+product-identity question (Design queue). Non-foreclosure: the Tier-2 wall IS a
 handler boundary with nobody standing at it — a future construct installs
 there additively.
 
@@ -6062,113 +6821,6 @@ first-appearance order, and an Enum key's in declaration order; a join is left-m
 | 헴 | local · ㅔ · ㅁ cardinality | `헴 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent Int, any α | Table |
 | 헹 | local · ㅔ · ㅇ balanced | `헹 p x` | an Int ≥ 1 | Groups of [n≥1] α → [n] Absent Float, α : Int; Groups of [n≥1] α → [n] Absent α !err, α : Float; Groups of [n≥1] α → [n] Absent α, α : Date Duration | Table |
 
-## 19. Open Questions & Decisions Needed
+## 19. Open Questions
 
-Populated from the working tracker (`design-conflicts.md`) as of the D36–D41
-sweep (2026-08-10). Decisions D1–D41 are recorded in `spec.decisions.md`.
-§10 (session #37, D29–D34) and §17 (session #38, D36–D41) are now designed;
-their deferrals land below.
-
-**Large design sessions:**
-
-1. **The product-identity question** — dataflow tool (analysis, queries,
-   live views; host-embedded) vs workflow language (unattended production
-   systems that act). Gates the entire statement-level handler cluster:
-   triggers + rescue + retry/accumulate policies are ONE effects-shaped
-   design (a trigger is a handler for occurrences; rescue is a handler for
-   failures), and §17.8's Tier-2 wall is its pre-built install point. The
-   deferred program gauntlet is the empirical instrument for this question.
-2. **The trigger statement kind** — "every time X happens, do Y" as its own
-   sentence form (하자마자 / 마다 reserved): occurrence definition, the
-   debounce/throttle/once toolbox, missed-occurrence policy, `Hold`, the
-   보다 statement-level attemptive. Must negotiate with §7.11's one-way
-   write rule (a trigger watches AND writes) and with cascade semantics
-   (SQL trigger hell as the cautionary precedent). §10.1 fixes its place:
-   the Event type; asynchronous ingress only; the bridge operators
-   (hold/stepper, changes/edges, snapshot) are filed on its side. Gated on
-   item 1.
-3. **The convergence operator** — the monotone whitelist's exact membership
-   and fuel defaults (§10.4); its surface joins the mint pass below.
-4. **Binding patterns** — one design unit: statement-layer binding guards
-   ("if there is a pending one, cancel IT") + expression-layer payload
-   binding (`{ `some m ⇒ m }` — still an unformalized Option special case;
-   §17.6's Result dispatch and D42's scan/local idioms both raise the
-   pressure) + general sum types with typed heterogeneous arms. One
-   syntax, designed once.
-5. **Concurrent writers** — merge semantics for ground-table mutation under
-   sync (the CRDT question); also distributed epoch sequencing (§10.6's
-   v0 single-writer is the honest sequencer the distributability audit
-   flagged).
-
-**The mint pass (#39, in progress).** DONE (D42): the ninth quality final
-ㅍ (absence-aware; sieve mnemonic) with 깊 (fill) and 닢 (skip); `?` minted
-as Try's spelling; the decomposition verifier is a permanent artifact
-(`tools/verify-syllable.py`). REMAINING: 샞 (dyadic bins — order+ㅐ+ㅈ,
-candidate verified, discussion owed); Converge's surface (recommendation:
-combinator-tier word, permanently); the stdlib naming-language ruling
-(recommendation: Latin permanently — Hangul has no case for D20's
-classification; dense-mode collisions). FUTURE THREAD: scan/local
-absence-aware ergonomics, gated on binding patterns (compound-state scan +
-projection and the prefix-sum trick are the interim spellings; a
-mapAccum-class glyph was DECLINED — lattice syllables are the parallel
-bulk operations); shape's pad-with-`none unification (with §8).
-
-**Medium items:** the delta interface (demoted from §10 by D30 — §6.10 as
-the engine's decision table, semi-naive mechanics, D28 witness plumbing,
-and the totality analysis that earns §10.6's skips; lands in §16 runtime +
-§11 MSA); the sketch profile's design (§17.9 committed the direction; the
-profile dial and hole mechanics land with §12–§16); §6.1 monotonicity
-column (feeds §10.4's whitelist); §12/§13/§15 (lexer — incl. the #25 homoglyph residual
-— parser, formal grammar); §16 runtime model (mode selection; where §6.11's
-if-conversion lowering lives); §8 einops expansion (includes the deferred
-ㅢ row — D35); template slot design (§7.6 sketch); §9.14 ranking rewrite;
-multi-statement transactions.
-
-**Doors left deliberately ajar:** dynamically-assembled partial dispatch
-(totality-typed); Erlang-style coarse-grained rebinding (per-name hot swap
-re-firing dependent signals — late binding at a granularity that never puts
-a function in a collection); capture lists → inferred effect-polymorphic
-rows, if signal-blind functions ever pinch (§10.3); content-addressed code
-identity (Unison-style — the distributability audit's missing piece).
-
-### 19.1 TODO list
-
-Concrete gaps found by measurement, not yet scheduled into a design session.
-
-1. **Column scope in the expression layer.** The sentence layer resolves bare
-   column names against the table being piped — in `orders의 amount를 date로
-   댇한다`, both `amount` and `date` are columns of `orders` — just as q's
-   `select … from t` does. The expression layer has no equivalent: every
-   column reference is qualified (`ent.amount`), and every row filter is a
-   `{x. …}` lambda. Measured on the three §9.15 programs (2026-11-23), the
-   densest legal expression-layer rewrites ran 40–90% longer than the
-   sentence versions corrected to current rules (123 vs 71, 78 vs 41, 120 vs
-   90 non-space characters). As specified, the expert register is not an
-   expert register for tables. Needed: a column-scoping mechanism for the
-   expression layer. Constraint: it must not inherit the ambiguity of
-   `[shipped된]`, which infers the column from the enum value and breaks as
-   soon as two columns share an enum type.
-2. **Syllables for the two most common table operations.**
-   - *Keep rows where a column equals a value* (SQL `WHERE col = v`): minted as
-     냄 (ㄴ+ㅐ+ㅁ, D75), `냄 v t.col t`, with a vector of values for `WHERE col IN`.
-   - *Sort a table by a column* (SQL `ORDER BY col`). The matrix marks order
-     + ㅐ "sort by key" ✓, and 샌 (ㅅ+ㅐ+ㄴ, ascending by key) and 색 (ㅅ+ㅐ+ㄱ,
-     descending by key) are now minted (D48.6): `샌 t.col t` sorts t by col (D55.3).
-   Both mint through the verifier (§3.5 rule 0).
-3. **Statistics aggregations.** Median, percentile, mode, variance and standard
-   deviation (population or sample), covariance, correlation and linear regression
-   are missing. Two questions come first. Where they live: reduce's finals are
-   monoids, and a median is not one (it needs the sorted lane). And how they are
-   computed: a numerically stable algorithm (Youngs–Cramer, as Postgres uses),
-   with the choice between interpolating and picking a data point visible in the
-   text (principle 10). Precedent: Acadia's statistics reducers.
-4. **Sized integers and fixed-precision decimals.** Int is arbitrary-precision and
-   Float a double. Data from a database brings sized integers (smallint, bigint)
-   and `numeric(p, s)`, and money needs a decimal with a declared precision and
-   scale: Acadia's `FloatX.withPrecision 16 4`, Postgres's `numeric`. Needed: the
-   types, their conversions, and how the exact-sum rule (D45.1) reads for them.
-5. **Deferred: a missing partner and an absent cell look the same.** Absence does
-   not nest (D33), so after a left join an absent `region` may mean the order had
-   no customer or the customer's region is unknown. Acadia keeps them apart by
-   returning the partner row whole, `(a, Maybe b)`, or each full-join row tagged
-   `Left | Right | Both`. Revisit with records and sum types (large item 4).
+Open questions, deferred design sessions and the log of contradictions found in this spec moved on 2026-12-10 to [[doc:01a263f8112b79019186d406c48b697b]], in the Garo binder.

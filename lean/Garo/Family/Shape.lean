@@ -34,7 +34,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     | none => .minted { operand := true, params := 1 }
     | some _ => .refused .unminted "D65: reshape by key is 맴 (pivot), F매 (pivot, folding) and 맷 (unpivot)"
   | .grouped => .refused .unminted "§3.2 marks shape + ㅔ \"~\" (reshape per group): empty until earned"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   | .whole | .trailing | .leading =>
     match q with
     | none => .refused .unresolved "D49.5: the bare form 마 permutes named axes, which is §8's design"

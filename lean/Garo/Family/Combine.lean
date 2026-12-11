@@ -47,7 +47,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
     | _ => .refused .unminted "D57, D59: on ㅡ, 즘 and 증 concatenate; 즏, 즌, 즛 are union, intersect, except"
   | .inner => .refused .illegal "§3.2, D21: combine + ㅜ is deprecated; contraction is the inner product 둗"
   | .trailing | .leading | .grouped => .refused .unminted "D57: this combine cell is empty until earned"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
 
 open Core Term
 

@@ -36,6 +36,19 @@ word (`긎닫가` is (positions, then sum) for each row); a parameter glues to i
 `[3, 1, 4, 1, 5].{x > 1}니산님3` (D113). Arrays are written in brackets; parentheses only
 group (D111). Rows W1–W19 in `examples/combinators.md` pin each rule.
 
+## A function's item, rank and signature
+
+A function may declare what one item of its argument looks like, and a call then runs it once
+per item of a larger argument, keeping the stack's shape (D124). `F'k` declares it, where the
+function is used or defined: `{듣 x}'1 day` sums each box's sides, while `{듣 x} day` sums
+everything (D129). `F'(1, 0)` gives each of two arguments its own rank; equal stacks pair up,
+and an argument with no stack is reused (D124.4). The operation sets the largest piece and the
+rank only cuts it down, so `F'2가` is a type error and `F'0가` is `F기`. Reduce and scan with a
+function that is not a primitive hand it whole slices along their path, so `Heavier더 days`
+can keep the heavier of two whole days. A program names a function with `Size = {듣 x}'1`
+and may declare its signature, `Size : [1] Float → Float`, which must agree with the mark
+(D130). `examples/rank.md` pins each rule.
+
 ## The REPL
 
 `garo repl` (or `garo` alone) is a session for writing expressions. Top to
@@ -323,7 +336,7 @@ whose checks pass has an arm for its key (D87). It proves how a key is read,
 and that the Option literal mapped over an array is `깊 p` when the fill has
 the array's type, or the array is Float with a present cell and the fill an
 Int, and under D91, which meets each arm's result to every arm's type, for
-every Int and Float pairing whatever the data holds (tracker #74, resolved). The evaluator's dispatch is partial, so these are
+every Int and Float pairing whatever the data holds (Design queue #74, resolved). The evaluator's dispatch is partial, so these are
 theorems about the kernels it calls.
 `Garo/Proofs/JoinRows.lean` proves §6.8's join row counts (D57): `|잰| = |잼| +
 |잿|`, `|쟁| = |잰| + |B 잿 A|`, `|쟂| = |잼|`, `|A 잰 B| = |B 잭 A|` and `|좀| =

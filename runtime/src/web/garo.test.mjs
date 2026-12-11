@@ -52,6 +52,15 @@ describe("evaluating", () => {
     expect(garo.eval("Color").ok).toBe(false);
   });
 
+  // The example tables' function statements are left out of the differential test below, since
+  // the REPL keeps them between lines; this pins them in a program, where the browser runs them.
+  test("a program defines a function with its signature, and calls it (D129, D130)", () => {
+    expect(garo.eval("Size = {듣 x}'1\nSize [[3, 4], [5, 6]]")).toEqual({ ok: true, text: "[7, 11]" });
+    const declared = "Size : [1] Float → Float\nSize = {듣 x}'1\nSize [[3.0, 4.0], [5.0, 6.0]]";
+    expect(garo.eval(declared)).toEqual({ ok: true, text: "[7.0, 11.0]" });
+    expect(garo.eval("Size [[3, 4], [5, 6]]").ok).toBe(false);
+  });
+
   test("thousands of calls run without growing memory without bound", () => {
     const program = "닫 {x × x}기 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]";
     for (let i = 0; i < 5000; i++) expect(garo.eval(program).text).toBe("385");
@@ -111,9 +120,13 @@ function exampleExpressions() {
       const cells = splitCells(line).map(trim);
       if (cells.length < 6 || !/^[A-Z][0-9]+$/.test(cells[1])) continue;
       const expr = trim(stripCode(cells[2]));
-      // The REPL keeps bindings and enum declarations for the rest of a session, and the
-      // browser module keeps nothing, so only plain expressions compare like for like.
-      if (expr === "" || expr.startsWith("enum ") || expr.includes(":=") || expr.includes("\n")) continue;
+      // The REPL keeps bindings, enum declarations, and function definitions and
+      // signatures (`Size = {듣 x}'1`, `Size : [1] Float → Float`, D129, D130) for the rest
+      // of a session, and the browser module keeps nothing, so only plain expressions
+      // compare like for like. A capitalized name before `=` or `:` (not `:=`) starts a
+      // definition or a signature, as in Garo.Eval's fnDefParts and sigParts.
+      const fnStatement = /^[A-Z][A-Za-z0-9_]*\s*(=(?!=)|:(?!=))/.test(expr);
+      if (expr === "" || expr.startsWith("enum ") || expr.includes(":=") || fnStatement || expr.includes("\n")) continue;
       out.push(expr);
     }
   }

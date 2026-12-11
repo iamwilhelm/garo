@@ -1,7 +1,8 @@
 # #23 Comparison — Bare-Form Operand Order: Current vs Flipped
 
 Side-by-side rewrite of real spec code in both conventions, to decide #23 by eye
-rather than by argument. Companion to `design-conflicts.md` #23.
+rather than by argument. Companion to item #23 of the slate-and-sprite doc "Design queue"
+(formerly `design-conflicts.md`).
 
 **Current (function-reading):** the bare syllable is a *function*; its function
 operand comes AFTER, glued (`다+`, `기f`), Haskell-curry style. Value parameters

@@ -41,7 +41,7 @@ def vowelMeaning : Vowel → String
   | .inner => "corresponding pairs (inner)"
   | .keyed => "by key: the keys come first"
   | .grouped => "within each group"
-  | .ranked => "per rank (deferred, D35)"
+  | .ranked => "unassigned (D129)"
 
 def qualityMeaning : Option Quality → String
   | none => "bare: takes a function F glued on its left"
@@ -61,10 +61,15 @@ def jamoOfQuality (q : Option Quality) : String := if q.isNone then "" else fina
 
 /-- What a minted cell does, in a few words (the spec's §3.3 tables). The
 vowel-specific lines come first: they are the 24 places where the vowel makes
-a different cell (§3.3, `garo cells`). -/
+a different cell (§3.3, `garo cells`). Reduce's sums also name what they add
+up, because a bare "sum" said less than the landing page's hero needs from
+닫, 덛 and 듣. -/
 def gloss (c : Coord) : String :=
   match c.family, c.vowel, c.quality with
   | .reduce, .inner, some .additive => "inner product: the sum of x × y"
+  | .reduce, .trailing, some .additive => "sum of each row"
+  | .reduce, .leading, some .additive => "sum of each column"
+  | .reduce, .whole, some .additive => "sum of every item"
   | .reduce, _, some .greater => "max"
   | .reduce, _, some .lesser => "min"
   | .reduce, _, some .additive => "sum"

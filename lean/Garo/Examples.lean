@@ -152,6 +152,14 @@ def runExamples (path : String) : IO UInt32 := do
         failures := failures + 1
         IO.println s!"FAIL {ex.id} (line {ex.lineNo}): the declaration fails: {e.render}"
       continue
+    -- A function's definition or signature (D129, D130).
+    if ex.status == "FIXTURE" && isFnStatement ex.expr then
+      match env.fnStatement ex.expr with
+      | .ok e => env := e
+      | .error e =>
+        failures := failures + 1
+        IO.println s!"FAIL {ex.id} (line {ex.lineNo}): the definition fails: {e.render}"
+      continue
     if ex.status == "FIXTURE" then
       match ex.expr.splitOn ":=" with
       | [name, src] =>
@@ -173,6 +181,8 @@ def runExamples (path : String) : IO UInt32 := do
     -- else its error (an expression after it would hide which part failed).
     let actual := if isEnumDecl ex.expr
       then (env.declareEnum ex.expr).map fun _ => Datum.arr (Value.scalar (.bool true))
+      else if isFnStatement ex.expr
+      then (env.fnStatement ex.expr).map fun _ => Datum.arr (Value.scalar (.bool true))
       else runIn env ex.expr
     match parseExpect env ex.expected with
     | .error msg =>

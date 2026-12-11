@@ -41,7 +41,7 @@ corresponding elements (ㅜ, zip-map). Statuses are as in `reduce-scan.md`.
 | L3 | `곰 [1] [2]` | `!unminted` | DECIDED | D46.6 | |
 | L4 | `곳 [1] [2]` | `!unminted` | DECIDED | D46.6 | flip takes one argument |
 | L5 | `궆 [1] [2]` | `!unminted` | DECIDED | D46.6 | pairwise fill: empty until earned |
-| L6 | `긔 [1]` | `!deferred` | SPEC | §3.2 ⚠6, D35 | |
+| L6 | `긔 [1]` | `!deferred` | DECIDED | D129.4 | ㅢ is unassigned; rank is the combinator `F'k` |
 | L7 | `기 [1, 2]` | `!type` | SPEC | §3.4, D14 | the bare form needs a function |
 | L8 | `{y}개 [1, 1] [2, 3]` | `[2, 3]` | DECIDED | D73 | F of each (key, group), the result back in the group's rows; see `group.md` |
 | L9 | `{x}게 [1]` | `!type` | DECIDED | D56 | grouped map takes value groups |
@@ -62,7 +62,7 @@ corresponding elements (ㅜ, zip-map). Statuses are as in `reduce-scan.md`.
 | E10 | `` 깊 0 [1, `none] `` | `[1, 0]` | SPEC | §17.5 | |
 | E11 | `{x × x}기 [1, 2, 3]` | `[1, 4, 9]` | SPEC | §3.4 ("map square over data") | |
 | E12 | `{x + 1}기 [[1, 2], [3, 4]]` | `[[2, 3], [4, 5]]` | DERIVED | §3.2 (ㅣ = each element, any rank) | |
-| E13 | `×~기 [1, 2, 3]` | `[1, 4, 9]` | DERIVED | §4 (`~` with one argument: x × x) | |
+| E13 | `×\|기 [1, 2, 3]` | `[1, 4, 9]` | DERIVED | §4.3 (`\|`, self: x × x), D131 | |
 | E14 | `+기 [1, 2]` | `!type` | DERIVED | §4.5 | math symbols are dyadic |
 | E15 | `{x > 1}기 [1, 2]` | `[false, true]` | SPEC | §5.5 (기 : (t → u)) | map may change the element type |
 | E16 | `{[x, x]}기 [1, 2]` | `[[1, 1], [2, 2]]` | DECIDED | D46.2 | a vector per element adds an axis |

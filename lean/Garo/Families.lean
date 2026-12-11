@@ -21,7 +21,7 @@ namespace Garo
 
 def cellOf (c : Coord) : Cell :=
   if c.vowel == .ranked then
-    .refused .deferred "§3.2 ⚠6, D35: the ㅢ row is deferred out of v0; no ㅢ syllable may be minted"
+    .refused .deferred "D129: ㅢ is unassigned, so no ㅢ syllable is minted; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   else
     match c.family with
     | .reduce => Reduce.cell c.vowel c.quality

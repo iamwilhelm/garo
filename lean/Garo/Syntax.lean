@@ -13,7 +13,8 @@ rule here comes from a sentence elsewhere, cited inline:
     (`깊 0 data`, `곧 A B`); value-binding binds tightest.
   - §2.1: `[1, 2]` and `[[1, 2], [3, 4]]` are array literals.
   - §7.8: `{…}` is an anonymous function with arguments x and y.
-  - §4: `f~` is f with its arguments flipped (dyadic) or duplicated (monadic).
+  - §4.3, D131: `f~` is f with its two arguments swapped, and `f|` is f with its one
+    argument on both sides.
 Two literals are interpreter syntax, not spec (D45): a negative number is `-`
 glued to a digit where a value is expected (the spec writes `-∞` in §3.3's
 merge example), and `` `none `` writes an absent element, which programs
@@ -25,7 +26,7 @@ The grammar, in the order the parser tries it:
     expr  := [fn] SYLLABLE param* data+   a syllable; fn glued on when it is open
            | fn expr                      a function applied to everything on its right
            | term [fn expr]               a value, then a dyadic function and its right side
-    fn    := (PRIM | block | '(' fn ')') '~'*
+    fn    := (PRIM | block | '(' fn ')') ('~' | '|' | rank)*
     term  := number | true | false | `sym | `none | name | '[' items ']' | '(' expr ')'
 
 Math symbols, blocks and parenthesized functions are functions by their form,
@@ -42,12 +43,16 @@ inductive TokK where
   | sym (s : String)
   | text (s : String)
   | lbrack | rbrack | comma | lparen | rparen | lbrace | rbrace | tilde | colon | dot | atSign
+  /-- `|`, self (§4.3, D131): `F|` gives F's one argument to both sides. -/
+  | bar
   /-- `<<`, math-order composition (§4.7). -/
   | mathOf
   /-- `⇒`, between a pattern or parameters and a body (§7.8, D24). -/
   | arrow
   /-- `?`, Try (§17.6, D42). -/
   | question
+  /-- `'`, a function's rank mark (D129): `F'1`, `F'(1, 0)`. -/
+  | rankMark
   | prim (p : Prim)
   | syl (ch : Char)
   | ident (s : String)
@@ -122,6 +127,7 @@ partial def lexAux (cs : List Char) (pos : Nat) (acc : Array Tok) : R (Array Tok
       | '{' => push .lbrace 1 rest
       | '}' => push .rbrace 1 rest
       | '~' => push .tilde 1 rest
+      | '|' => push .bar 1 rest
       | ':' => push .colon 1 rest
       | '<' =>
         if rest.head? == some '<' then push .mathOf 2 (rest.drop 1)
@@ -129,6 +135,7 @@ partial def lexAux (cs : List Char) (pos : Nat) (acc : Array Tok) : R (Array Tok
       | '@' => push .atSign 1 rest
       | '⇒' => push .arrow 1 rest
       | '?' => push .question 1 rest
+      | '\'' => push .rankMark 1 rest
       | '.' => push .dot 1 rest
       | _ =>
         match Prim.ofChar c with
@@ -147,8 +154,10 @@ inductive Expr where
   | prim (p : Prim)
   /-- `{…}`, with arguments x and y (§7.8). -/
   | block (body : Expr)
-  /-- `f~` (§4): x f~ y is y f x, and f~ x is x f x. -/
-  | flip (f : Expr)
+  /-- `f~` (§4.3, D131): x f~ y is y f x. It takes two arguments. -/
+  | swap (f : Expr)
+  /-- `f|` (§4.3, D131): f| x is x f x. It takes one argument. -/
+  | self (f : Expr)
   /-- `F @ G` (§4.4, over): G on each argument, then F. -/
   | over (f g : Expr)
   /-- `F.G` (§4.2, D19, "then"): F, then G. -/
@@ -177,6 +186,9 @@ inductive Expr where
   | keyed (arms : List (String × Option String × Expr)) (other : Option (String × Expr))
   /-- `?F`, Try (§17.6): F's value as `` `ok v ``, or its error as `` `err kind ``. -/
   | tryF (f : Expr)
+  /-- `F'k`, F taking pieces of rank k (D129): one rank for every argument, or
+  one per argument, `F'(1, 0)`. -/
+  | ranked (f : Expr) (ranks : List Nat)
   /-- `t.a`: a table's column, or a record's field (§4.2). -/
   | field (e : Expr) (name : String)
   /-- `x[i]`: positions pick items; a partition makes value groups (§6.7). -/
@@ -190,8 +202,8 @@ def TokK.isCloser : TokK → Bool
 /-- Is this expression a function by its form (D20)? An arm whose body is one
 is a function arm; any other body is a value arm (§7.8). -/
 def Expr.isFunctionForm : Expr → Bool
-  | .prim _ | .block _ | .lambda .. | .keyed .. | .named _ | .flip _ | .over .. | .compose ..
-  | .train _ | .partialSyl .. | .tryF _ => true
+  | .prim _ | .block _ | .lambda .. | .keyed .. | .named _ | .swap _ | .self _ | .over .. | .compose ..
+  | .train _ | .partialSyl .. | .tryF _ | .ranked .. => true
   | _ => false
 
 /-- Does the expression use x, y or z outside any braces of its own? An arm
@@ -206,7 +218,7 @@ partial def Expr.usesImplicit (bound : List String) : Expr → Bool
   | .dyadic f l r => f.usesImplicit bound || l.usesImplicit bound || r.usesImplicit bound
   | .app _ op ps data =>
     (op.map (·.usesImplicit bound)).getD false || (ps ++ data).any (·.usesImplicit bound)
-  | .flip f | .tryF f => f.usesImplicit bound
+  | .swap f | .self f | .tryF f | .ranked f _ => f.usesImplicit bound
   | .over f g | .compose f g => f.usesImplicit bound || g.usesImplicit bound
   | .train fs => fs.any (·.usesImplicit bound)
   | .partialSyl _ op ps => (op.map (·.usesImplicit bound)).getD false || ps.any (·.usesImplicit bound)
@@ -309,7 +321,12 @@ partial def parseRest (ts : Array Tok) (lhs : Expr) (j : Nat) : R (Expr × Nat) 
   | some (f, k) =>
     let (r, m) ← parseExpr ts k
     pure (.dyadic f lhs r, m)
-  | none => fail .syntaxErr "two values side by side: Garo has no stranding, so write arrays as [a, b]"
+  | none =>
+    -- `'` marks a function's rank, so a value takes none, and a name never ends
+    -- in a prime (D129.6).
+    if t matches .rankMark then
+      fail .syntaxErr "' marks a function's rank (F'1): a value takes no rank mark, and a name has no prime, so write x2, not x' (D129)"
+    fail .syntaxErr "two values side by side: Garo has no stranding, so write arrays as [a, b]"
 
 /-- A function term, if one starts at i; `none` means a value starts here.
 At the start of an expression a syllable is an application, not a function
@@ -321,7 +338,7 @@ partial def parseFn (ts : Array Tok) (i : Nat) : R (Option (Expr × Nat)) := do
 
 /-- A function atom: a primitive, a block, a parenthesized group of functions,
 or (when `syllables`) a syllable with its operand and parameters, its data
-left for the call (D58). Any `~` glued after it flips it. -/
+left for the call (D58). Any `~`, `|` or rank mark glued after it modifies it. -/
 partial def parseAtom (ts : Array Tok) (i : Nat) (syllables : Bool) : R (Option (Expr × Nat)) := do
   let base ← match tokAt ts i with
     | some (.prim p) => pure (some (Expr.prim p, i + 1))
@@ -332,7 +349,7 @@ partial def parseAtom (ts : Array Tok) (i : Nat) (syllables : Bool) : R (Option 
         expect ts j (· matches .rbrace) "} to close the block"
         pure (some (Expr.block body, j + 1))
     | some .question =>
-      -- `?` modifies the function atom after it, as `~` does the one before.
+      -- `?` modifies the function atom after it, as `~` and `|` do the one before.
       match ← parseAtom ts (i + 1) true with
       | some (f, j) => pure (some (Expr.tryF f, j))
       | none => fail .syntaxErr "? needs a function after it: ?F (§17.6)"
@@ -345,7 +362,7 @@ partial def parseAtom (ts : Array Tok) (i : Nat) (syllables : Bool) : R (Option 
   match base with
   | none => pure none
   | some (f, j) =>
-    let (f, j) := flips ts f j
+    let (f, j) ← marks ts f j
     -- A syllable whose parameter is spaced is no word, here as at the start of
     -- a line (D112): `(님 2산)` is the atop of 님 2 and 산, as `님 2산 x` is
     -- 님 2 (산 x).
@@ -437,14 +454,14 @@ partial def wordRest (ts : Array Tok) (f : Expr) (j : Nat) (added : Nat) : R (Ex
     if openAt ts j then
       match ← parsePartial ts j ch (some f) with
       | some (g, k) =>
-        let (g, k) := flips ts g k
+        let (g, k) ← marks ts g k
         wordRest ts g k (added + 1)
       | none => return (f, j, added)
     else
       if bareSymbol then return (f, j, added)
       match ← innerSyllableStep ts j ch with
       | some (g, k) =>
-        let (g, k) := flips ts g k
+        let (g, k) ← marks ts g k
         wordRest ts (.compose f g) k (added + 1)
       | none => return (f, j, added)
   | some .dot =>
@@ -456,7 +473,7 @@ partial def wordRest (ts : Array Tok) (f : Expr) (j : Nat) (added : Nat) : R (Ex
         if openAt ts (j + 1) then pure none
         else do
           match ← innerSyllableStep ts (j + 1) ch with
-          | some (g, k) => pure (some (flips ts g k))
+          | some (g, k) => pure (some (← marks ts g k))
           | none => pure none
       | some (.ident n) => if isFunctionName n then operandStep ts (j + 1) true else pure none
       | some _ => operandStep ts (j + 1) true
@@ -483,7 +500,7 @@ partial def operandStep (ts : Array Tok) (j : Nat) (alone : Bool) : R (Option (E
     | some ch =>
       if openAt ts k then
         match ← parsePartial ts k ch (some g) with
-        | some (h, m) => return some (flips ts h m)
+        | some (h, m) => return some (← marks ts h m)
         | none => return none
       else return if alone && !(g matches .prim _) then some (g, k) else none
     | none => return if alone && !(g matches .prim _) then some (g, k) else none
@@ -504,9 +521,9 @@ partial def wordAt (ts : Array Tok) (i : Nat) : R (Option (Expr × Nat)) := do
       | none => pure none
     | _ => pure none
   let some (f, j) := first | return none
-  -- A `~` after the first step modifies it (§4.3), and makes it a function
-  -- here as inside parentheses: `굳~깃 x`, and `굳~ x` as `(굳~) x`.
-  let (f, j') := flips ts f j
+  -- A `~` or `|` after the first step modifies it (§4.3), and makes it a function
+  -- here as inside parentheses: `굳|깃 x`, and `굳| x` as `(굳|) x`.
+  let (f, j') ← marks ts f j
   let (g, k, added) ← wordRest ts f j' 0
   if added == 0 && j' == j then return none
   return some (g, k)
@@ -640,12 +657,43 @@ partial def parsePartial (ts : Array Tok) (i : Nat) (ch : Char) (operand : Optio
     j := j'
   pure (some (.partialSyl c operand ps, j))
 
-/-- Any `~` glued after a function. -/
-partial def flips (ts : Array Tok) (f : Expr) (j : Nat) : Expr × Nat :=
+/-- Any `~`, `|` or rank mark glued after a function, in any order. -/
+partial def marks (ts : Array Tok) (f : Expr) (j : Nat) : R (Expr × Nat) := do
   match ts[j]?, ts[j - 1]? with
   | some u, some t =>
-    if u.k matches .tilde && adjacent t u then flips ts (.flip f) (j + 1) else (f, j)
-  | _, _ => (f, j)
+    if !adjacent t u then return (f, j)
+    match u.k with
+    | .tilde => marks ts (.swap f) (j + 1)
+    | .bar => marks ts (.self f) (j + 1)
+    | .rankMark =>
+      let (ranks, k) ← rankMark ts (j + 1)
+      marks ts (.ranked f ranks) k
+    | _ => return (f, j)
+  | _, _ => return (f, j)
+
+/-- The ranks after a `'` (D129): a whole number glued to it, `F'1`, which every
+argument takes, or one per argument in parentheses, `F'(1, 0)`. A rank mark binds
+to the function on its left before that function becomes an operand, so `F'2더`
+is `(F'2)더`. -/
+partial def rankMark (ts : Array Tok) (i : Nat) : R (List Nat × Nat) := do
+  let bad := "a rank mark is a whole number glued after a function: F'1, or F'(1, 0) for one rank per argument (D129)"
+  let glued := match ts[i]?, ts[i - 1]? with
+    | some a, some b => adjacent b a
+    | _, _ => false
+  unless glued do fail .syntaxErr bad
+  let rank (j : Nat) : R Nat := match tokAt ts j with
+    | some (.int n) => if n < 0 then fail .syntaxErr bad else pure n.toNat
+    | _ => fail .syntaxErr bad
+  match tokAt ts i with
+  | some (.int _) => pure ([← rank i], i + 1)
+  | some .lparen =>
+    let a ← rank (i + 1)
+    unless tokAt ts (i + 2) matches some .comma do fail .syntaxErr bad
+    let b ← rank (i + 3)
+    unless tokAt ts (i + 4) matches some .rparen do
+      fail .syntaxErr "a rank mark gives one rank per argument, and a function takes one or two: F'(1, 0) (D129)"
+    pure ([a, b], i + 5)
+  | _ => fail .syntaxErr bad
 
 partial def parseSyllable (ts : Array Tok) (i : Nat) (ch : Char) (operand : Option Expr) :
     R (Expr × Nat) := do
@@ -727,6 +775,9 @@ partial def parseBaseTerm (ts : Array Tok) (i : Nat) : R (Expr × Nat) := do
   | .ident s =>
     if isFunctionName s then fail .typeErr s!"{s} is a function (D20: a capitalized name is function-class); apply it to a value"
     else pure (.var s, i + 1)
+  -- A mark reaches here only when nothing is glued on its left: `× | 4`.
+  | .tilde => fail .syntaxErr "~ is glued after the function it swaps, with no space: 3 -~ 10 (§4.3)"
+  | .bar => fail .syntaxErr "| is glued after the function it gives one argument to both sides of, with no space: ×| 4 (§4.3)"
   | _ => fail .syntaxErr "expected a value"
 
 /-- `name: expr, …}` inside a table or record literal. -/

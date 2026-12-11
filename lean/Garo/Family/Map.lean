@@ -26,7 +26,7 @@ def cell (v : Vowel) (q : Option Quality) : Cell :=
   match v with
   | .keyed => if q.isNone then .minted .bareDyadic else .refused .unminted "D56: keyed map is the bare form, `F개 k d`"
   | .grouped => if q.isNone then .minted .bare else .refused .unminted "D56: grouped map is the bare form, `F게 g`"
-  | .ranked => .refused .deferred "D35: the ㅢ row is deferred"
+  | .ranked => .refused .deferred "D129: ㅢ is unassigned; rank is the combinator F'k (§5.2.2), and what ㅢ means is open"
   | .outer | .inner =>
     match q with
     | none => .minted .bareDyadic

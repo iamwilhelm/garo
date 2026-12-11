@@ -12,12 +12,26 @@ deterministic first-error rule needs.
 -/
 namespace Garo
 
-/-- What an expression is evaluated in: the bound values, and the declared
-enums. An enum's name is function-class (D20), its ordinal decoder (D24), so
-it lives apart from the values. -/
+/-- A function the program defines. `Name = F` gives its body (D129), and
+`Name : type` its signature, whose parameters' ranks declare its items (D130).
+Either may come first; when both give the items they must agree. -/
+structure FnDef where
+  body : Option Expr := none
+  /-- Each parameter's item rank, from the signature. `none` is a rank
+  variable, the whole argument (D130.3). -/
+  sig : Option (List (Option Nat)) := none
+  deriving Inhabited
+
+/-- What an expression is evaluated in: the bound values, the declared enums,
+and the defined functions. An enum's name is function-class (D20), its ordinal
+decoder (D24), so it lives apart from the values, as defined functions do. -/
 structure Env where
   vars : List (String × Datum) := []
   enums : List EnumTy := []
+  fns : List (String × FnDef) := []
+  /-- The defined functions whose bodies are being built, innermost first, so a
+  definition that reaches itself is refused by name (D32). -/
+  defining : List String := []
   deriving Inhabited
 
 def Env.bind (env : Env) (name : String) (d : Datum) : Env :=
@@ -211,7 +225,7 @@ def tryOp (f : Op) : Op :=
     match r with
     | .ok d => do pure (.arr (Value.scalar (← okOf d)))
     | .error e => do pure (.arr (Value.scalar (← errOf e)))
-  { label := "?" ++ f.label, monadD := fun a => caught (f.monadD a), dyadD := fun a b => caught (f.dyadD a b) }
+  { label := "?" ++ f.label, fixed := f.fixed, monadD := fun a => caught (f.monadD a), dyadD := fun a b => caught (f.dyadD a b) }
 
 mutual
 /-- A literal's element type, when the expression is a literal: a scalar, or
@@ -231,6 +245,138 @@ def literalsTy : List Expr → Option (Option ElemTy)
     | none, t | t, none => pure t
     | some x, some y => (unifyTy x y).toOption.map some
 end
+
+/-! ### Ranked functions (D124, D129)
+
+A function that declares its item runs once per item of a larger argument: what
+is left over on the left of the argument's shape is the stack, and the results
+keep the stack's shape. `F'k` declares it where the function is used or
+defined. The mark only cuts what an operation hands F, never enlarges it
+(D129.3), so an operation that hands a lane to `F'2` is a type error, and
+marks nest: a declared function inside a mark cuts again (D130.5). -/
+
+/-- x's cells of rank k, in order, and the stack they leave: the leading axes
+the cells do not take. -/
+def Value.cellsOfRank (x : Value) (k : Nat) : List Nat × List Value :=
+  let lead := x.rank - k
+  let cellShape := x.shape.drop lead
+  let size := prodNat cellShape
+  let frame := x.shape.take lead
+  (frame, (List.range (prodNat frame)).map fun i =>
+    { x with shape := cellShape, elems := (x.elems.drop (i * size)).take size })
+
+def showStack (frame : List Nat) : String := "(" ++ ", ".intercalate (frame.map toString) ++ ")"
+
+/-- An argument cut into items for a rank (D124): its stack, its items in
+order, and a stand-in item for a stack that holds none. An array's items are
+its cells of that rank, and smaller than one item is a type error. A table is
+rows × columns (D63): its rank-1 items are its rows, as records, and a rank of
+2 or more takes it whole. `none` takes any argument whole. -/
+structure Pieces where
+  frame : List Nat
+  items : List Datum
+  /-- One item of absent cells, so an empty stack learns its result's shape
+  as an empty map does (D109). -/
+  standIn : Datum
+
+def piecesOf (label side : String) (k : Option Nat) (d : Datum) : R Pieces := do
+  let whole : Pieces := { frame := [], items := [d], standIn := d }
+  let some k := k | return whole
+  match d with
+  | .arr x =>
+    if x.rank < k then
+      fail .typeErr s!"{label} takes {side}items of rank {k}; its {side}argument has rank {x.rank}, smaller than one item (D124)"
+    let (frame, cells) := x.cellsOfRank k
+    let cellShape := x.shape.drop (x.rank - k)
+    pure { frame, items := cells.map .arr,
+           standIn := .arr { x with shape := cellShape, elems := List.replicate (prodNat cellShape) .absent } }
+  | .table t =>
+    match k with
+    | 0 => fail .typeErr s!"{label}: a table's items at rank 0 are its cells, which do not line up with another argument's; '1 takes its rows (D63)"
+    | 1 =>
+      let absentRow := Datum.record (t.cols.map fun (n, c) =>
+        (n, { c with shape := c.shape.drop 1, elems := List.replicate (prodNat (c.shape.drop 1)) .absent }))
+      pure { frame := [t.rows], items := (List.range t.rows).map t.row, standIn := absentRow }
+    | _ => pure whole
+  | _ => pure whole
+
+/-- Results put back in their stack: arrays stack after it, and records become
+a table's rows, as a map's results do (Core.stackUnits). With no item, the
+stand-in's result gives the shape, as for an empty map (D109). -/
+def stackResults (frame : List Nat) (fallback : ElemTy) (standIn : Unit → R Datum) (rs : List Datum) : R Datum := do
+  if rs.isEmpty then
+    let r ← match standIn () with
+      | .ok r => pure r
+      | .error e => fail e.kind s!"there is no item to run the function on, and it fails on a stand-in of absent cells, so the result's shape is not known (D109, open question #77): {e.msg}"
+    return ← Core.noUnitsOf frame r
+  Core.stackUnits frame fallback rs
+
+def fallbackTy : Datum → ElemTy
+  | .arr x => x.ty
+  | _ => .int
+
+/-- g once per item of rank k (D124.1). On a table, rank 0 is each cell and
+rank 1 each row as a record, as 기 and 가 run a function (D63). -/
+def atRank (label : String) (k : Nat) (g : Datum → R Datum) : Datum → R Datum
+  | .table t =>
+    match k with
+    | 0 => Core.eachUnit .elements (.table t) (fun d _ => g d)
+    | 1 => Core.eachUnit .rows (.table t) (fun d _ => g d)
+    | _ => g (.table t)
+  | d => do
+    let p ← piecesOf label "" (some k) d
+    if p.frame.isEmpty then return ← g d
+    stackResults p.frame (fallbackTy d) (fun _ => g p.standIn) (← p.items.mapM g)
+
+/-- g once per pair of items, one of rank ka from a and one of rank kb from b
+(D124.4): equal stacks pair item by item, an argument with no stack is reused
+for every item of the other's, and any other pair of stacks is a domain error.
+A rank of `none` takes its argument whole. -/
+def atRanks (label : String) (ka kb : Option Nat) (g : Datum → Datum → R Datum) (a b : Datum) : R Datum := do
+  let pa ← piecesOf label "left " ka a
+  let pb ← piecesOf label "right " kb b
+  if pa.frame.isEmpty && pb.frame.isEmpty then return ← g a b
+  let (frame, pairs, standIn) ←
+    if pa.frame == pb.frame then pure (pa.frame, pa.items.zip pb.items, (pa.standIn, pb.standIn))
+    else if pa.frame.isEmpty then pure (pb.frame, pb.items.map (a, ·), (a, pb.standIn))
+    else if pb.frame.isEmpty then pure (pa.frame, pa.items.map (·, b), (pa.standIn, b))
+    else fail .domain s!"{label}'s arguments leave stacks {showStack pa.frame} and {showStack pb.frame}: equal stacks pair item by item, and an argument with no stack is reused for each item of the other's (D124.4)"
+  stackResults frame (fallbackTy a) (fun _ => g standIn.1 standIn.2) (← pairs.mapM fun (p, q) => g p q)
+
+/-- `F'k`, F taking pieces of rank k (D129); `F'(a, b)`, one rank per argument.
+A primitive works number by number, so a mark of rank 0 changes nothing: `+'0`
+is `+`, its fold is 닫's exact sum, and its fold of nothing is 0 (D45, D129.2). A
+higher mark does change a primitive, since it refuses an argument smaller than
+one item, so it is a derived function, folded step by step as a block is; a fold
+hands it slices along its path, which its rank then cuts (D129.2). -/
+def Op.rankedAs (label : String) (ranks : List (Option Nat)) (f : Op) : Op :=
+  if f.prim.isSome && ranks.all (· == some 0) then { f with label } else
+  let (ka, kb) := match ranks with
+    | [a, b] => (a, b)
+    | [k] => (k, k)
+    | _ => (none, none)
+  { label
+    fixed := f.fixed
+    monadD := match ka with
+      | some k => atRank label k f.monadD
+      | none => f.monadD
+    dyadD := atRanks label ka kb f.dyadD }
+
+def Op.ranked (ranks : List Nat) (f : Op) : Op :=
+  let mark := match ranks with
+    | [a, b] => s!"'({a}, {b})"
+    | rs => "'" ++ ", ".intercalate (rs.map toString)
+  Op.rankedAs (f.label ++ mark) (ranks.map some) f
+
+/-- Whether a signature's items agree with a definition's rank mark (D130.2):
+`'k` gives every parameter rank k, and `'(a, b)` one each. -/
+def ranksAgree (sig : List (Option Nat)) (mark : List Nat) : Bool :=
+  match mark with
+  | [k] => sig.all (· == some k)
+  | rs => sig == rs.map some
+
+def showRanks (rs : List (Option Nat)) : String :=
+  ", ".intercalate (rs.map fun | some k => toString k | none => "the whole argument")
 
 /-- The carried value's type, when an arm gives back the value it binds
 (`` `some v ⇒ v ``, `k ⇒ k`, `{x}`, `{v ⇒ v}`), whether or not the arm runs
@@ -256,8 +402,8 @@ partial def eval (env : Env) : Expr → R Datum
     | none => fail .syntaxErr s!"unbound name {n}"
   | .prim p => fail .typeErr s!"{p.symbol} is a function, not a value"
   | .named n => fail .typeErr s!"{n} is a function, not a value"
-  | .lambda .. | .keyed .. | .tryF _ => fail .typeErr "a function is not a value; apply it, or glue it to a syllable"
-  | .block _ | .flip _ | .over _ _ | .compose _ _ | .train _ | .partialSyl _ _ _ =>
+  | .lambda .. | .keyed .. | .tryF _ | .ranked .. => fail .typeErr "a function is not a value; apply it, or glue it to a syllable"
+  | .block _ | .swap _ | .self _ | .over _ _ | .compose _ _ | .train _ | .partialSyl _ _ _ =>
     fail .typeErr "a function is not a value; apply it, or glue it to a syllable"
   | .monadic f x => do
     let a ← eval env x
@@ -283,18 +429,42 @@ partial def eval (env : Env) : Expr → R Datum
 x and y (dyadic), §7.8. -/
 partial def operandOf (env : Env) : Expr → R Op
   | .prim p => pure (Op.ofPrim p)
-  | .named n => namedOp env n
+  | .named n => do
+    let some d := env.fns.lookup n | namedOp env n
+    let some body := d.body
+      | fail .typeErr s!"{n} has a signature but no definition yet: write {n} = … (D130)"
+    -- A definition cannot reach itself, directly or through another (D32):
+    -- the program stays a DAG, and a fixpoint is the power combinator's idiom.
+    if env.defining.contains n then
+      fail .typeErr s!"{n} calls itself ({" → ".intercalate (env.defining.reverse ++ [n])}): a definition cannot recurse (D32)"
+    let env' := { env with defining := n :: env.defining }
+    -- Its items come from its rank mark or its signature, which agree when
+    -- both are written (D130.2), and messages name the function.
+    let (inner, mark) := match body with
+      | .ranked f rs => (f, some (rs.map some))
+      | b => (b, none)
+    let op ← operandOf env' inner
+    pure (match d.sig <|> mark with
+      | some ranks => Op.rankedAs n ranks op
+      | none => { op with label := n })
   | .tryF f => do pure (tryOp (← operandOf env f))
+  | .ranked f ranks => do pure (Op.ranked ranks (← operandOf env f))
   | .lambda params body =>
     let bind (env : Env) (name : String) (d : Datum) : Env := if name == "_" then env else env.bind name d
     match params with
-    | [p] => pure {
+    | [p] =>
+      let refusal := s!"\{{p} ⇒ …} takes one argument"
+      pure {
         label := s!"\{{p} ⇒ …}"
+        fixed := some { takes := .one, refusal }
         monadD := fun a => eval (bind env p a) body
-        dyadD := fun _ _ => fail .typeErr s!"\{{p} ⇒ …} takes one argument" }
-    | [p, q] => pure {
+        dyadD := fun _ _ => fail .typeErr refusal }
+    | [p, q] =>
+      let refusal := s!"\{{p}, {q} ⇒ …} takes two arguments"
+      pure {
         label := s!"\{{p}, {q} ⇒ …}"
-        monadD := fun _ => fail .typeErr s!"\{{p}, {q} ⇒ …} takes two arguments"
+        fixed := some { takes := .two, refusal }
+        monadD := fun _ => fail .typeErr refusal
         dyadD := fun a b => eval (bind (bind env p a) q b) body }
     | _ => fail .syntaxErr "a function takes one or two values (D24.4)"
   | .keyed arms other => pure {
@@ -305,12 +475,24 @@ partial def operandOf (env : Env) : Expr → R Op
       label := "{…}"
       monadD := fun a => eval (env.bind "x" a) body
       dyadD := fun a b => eval ((env.bind "y" b).bind "x" a) body }
-  | .flip f => do
+  -- Swap takes two arguments and self takes one (D8, D131); each names the
+  -- other when a call has the wrong count.
+  | .swap f => do
     let g ← operandOf env f
+    let refusal := s!"{g.label}~ swaps two arguments, and it got one: {g.label}| gives one argument to both sides (§4.3, D131)"
     pure {
       label := g.label ++ "~"
-      monadD := fun a => g.dyadD a a
+      fixed := some { takes := .two, refusal }
+      monadD := fun _ => fail .typeErr refusal
       dyadD := fun a b => g.dyadD b a }
+  | .self f => do
+    let g ← operandOf env f
+    let refusal := s!"{g.label}| gives one argument to both sides, and it got two: {g.label}~ swaps two (§4.3, D131)"
+    pure {
+      label := g.label ++ "|"
+      fixed := some { takes := .one, refusal }
+      monadD := fun a => g.dyadD a a
+      dyadD := fun _ _ => fail .typeErr refusal }
   | .over f g => do
     let (f, g) := (← operandOf env f, ← operandOf env g)
     pure {
@@ -339,8 +521,15 @@ partial def operandOf (env : Env) : Expr → R Op
   | .partialSyl c operand params => do
     let op ← operand.mapM (operandOf env)
     let ps ← params.mapM fun e => do (← eval env e).asArray "a value parameter"
+    let fixed : Option Fixed := match cellOf c with
+      | .minted form =>
+        if form.data == 1 then some { takes := .one, refusal := "this syllable takes 1 data argument, not 2" }
+        else if form.data == 2 then some { takes := .two, refusal := "this syllable takes 2 data arguments, not 1" }
+        else none
+      | _ => none
     pure {
       label := s!"({(encode c)} …)"
+      fixed
       monadD := fun x => applyCell c { op, params := ps, data := [x] }
       dyadD := fun x y => applyCell c { op, params := ps, data := [x, y] } }
   | _ => fail .typeErr "expected a function"
@@ -426,14 +615,114 @@ partial def dispatch (env : Env) (arms : List (String × Option String × Expr))
 
 end
 
-/-- A program: enum declarations, one per line, then one expression. -/
+/-! ### Defining functions (D129, D130)
+
+`Name = F` names a function, and `Name : type` declares its signature. A line
+is one of these only when it starts with a capitalized name and `=` or `:`,
+since a capitalized name is function-class (D20) and nothing else can follow
+one there: an expression that compares with `=` starts with a value. -/
+
+/-- The capitalized name a line starts with, and what follows it. -/
+def leadingFnName (line : String) : Option (String × List Char) :=
+  let cs := (trimSpace line).toList
+  let name := cs.takeWhile isIdentChar
+  match name with
+  | c :: _ => if c.isUpper then some (String.ofList name, (cs.drop name.length).dropWhile (· == ' ')) else none
+  | [] => none
+
+/-- `Name = F`: the name and the source of F. -/
+def fnDefParts (line : String) : Option (String × String) :=
+  match leadingFnName line with
+  | some (name, '=' :: rest) => if rest.head? == some '=' then none else some (name, trimSpace (String.ofList rest))
+  | _ => none
+
+/-- `Name : type`: the name and the type's source. -/
+def sigParts (line : String) : Option (String × String) :=
+  match leadingFnName line with
+  | some (name, ':' :: rest) => if rest.head? == some '=' then none else some (name, trimSpace (String.ofList rest))
+  | _ => none
+
+def isFnStatement (line : String) : Bool := (fnDefParts line).isSome || (sigParts line).isSome
+
+def elemTypeNames : List String := ["Int", "Float", "Bool", "Sym", "Text", "Date", "Duration"]
+
+/-- A signature's parameters' item ranks (D130): `[k] Elem` is rank k, a rank
+variable `[n] Elem` the whole argument, and a bare `Elem` rank 0. The result
+type is the last part, and is not checked here. `!err` is never written: it
+stays inferred (§17.2, D130.6). -/
+def Env.signatureRanks (env : Env) (src : String) : R (List (Option Nat)) := do
+  if (src.splitOn "!err").length > 1 then
+    fail .typeErr "a signature never writes !err: whether a function can fail on data is inferred and shown, never declared (§17.2, D36)"
+  let parts := (src.splitOn "→").map trimSpace
+  if parts.length < 2 then
+    fail .syntaxErr "a signature reads its parameters' types, then the result's, joined by →: Size : [1] Float → Float (D130)"
+  if parts.any (· == "") then fail .syntaxErr "a signature has a type on each side of every →"
+  let elemOk (e : String) : Bool :=
+    match e.toList with
+    | c :: rest =>
+      rest.all isIdentChar &&
+        (if c.isUpper then elemTypeNames.contains e || env.enums.any (·.name == e) else c.isAlpha || !c.isAlphanum)
+    | [] => false
+  (parts.dropLast).mapM fun t => do
+    let cs := t.toList
+    if cs.head? == some '[' then
+      let inside := String.ofList ((cs.drop 1).takeWhile (· != ']'))
+      let rest := trimSpace (String.ofList ((cs.drop 1).dropWhile (· != ']') |>.drop 1))
+      unless elemOk rest do
+        fail .typeErr s!"{rest} is not an element type: Int, Float, Bool, Sym, Text, Date, Duration, an enum, or a type variable (§5.10)"
+      if inside.toList.all Char.isDigit && !inside.isEmpty then
+        pure (some inside.toNat!)
+      else if (inside.toList.head?.map Char.isLower).getD false && inside.toList.all isIdentChar then
+        pure none
+      else fail .syntaxErr s!"[{inside}] is not a rank: write a whole number, [1], or a rank variable, [n] (§5.10)"
+    else if elemOk t then pure (some 0)
+    else fail .typeErr s!"{t} is not a parameter type a signature can declare yet: an array type, [1] Float, or an element type, Float; one row of a table has no spelling yet (D130.11)"
+
+/-- `Name = F` (D129): defines a function. A signature already declared must
+agree with F's rank mark (D130.2). -/
+def Env.defineFn (env : Env) (name : String) (src : String) : R Env := do
+  if builtinNames.contains name || env.enums.any (·.name == name) then
+    fail .typeErr s!"{name} is already a name: a built-in function or a declared enum"
+  let body ← parse src
+  unless body.isFunctionForm do
+    fail .typeErr s!"{name} is capitalized, so it names a function (D20): {name} = \{…}. A value takes a lowercase name"
+  let prev := (env.fns.lookup name).getD {}
+  if let (some sig, .ranked _ mark) := (prev.sig, body) then
+    unless ranksAgree sig mark do
+      fail .typeErr s!"{name}'s signature declares items of rank {showRanks sig}, and its rank mark disagrees: the two must agree (D130.2)"
+  pure { env with fns := (name, { prev with body := some body }) :: env.fns.filter (·.1 != name) }
+
+/-- `Name : type` (D130): declares a function's signature, whose parameters'
+ranks are its items. A definition already given must agree with it. -/
+def Env.declareSig (env : Env) (name : String) (src : String) : R Env := do
+  if builtinNames.contains name || env.enums.any (·.name == name) then
+    fail .typeErr s!"{name} is already a name: a built-in function or a declared enum"
+  let ranks ← env.signatureRanks src
+  let prev := (env.fns.lookup name).getD {}
+  if let some (.ranked _ mark) := prev.body then
+    unless ranksAgree ranks mark do
+      fail .typeErr s!"{name}'s signature declares items of rank {showRanks ranks}, and its rank mark disagrees: the two must agree (D130.2)"
+  pure { env with fns := (name, { prev with sig := some ranks }) :: env.fns.filter (·.1 != name) }
+
+/-- A definition or signature line, applied to the environment. -/
+def Env.fnStatement (env : Env) (line : String) : R Env :=
+  match fnDefParts line, sigParts line with
+  | some (n, src), _ => env.defineFn n src
+  | _, some (n, src) => env.declareSig n src
+  | none, none => fail .syntaxErr "not a definition or a signature"
+
+/-- A program: enum declarations, function definitions and signatures, one per
+line, then one expression. -/
 def runIn (env : Env) (src : String) : R Datum := do
   let lines := src.splitOn "\n"
   let env ← (lines.filter isEnumDecl).foldlM Env.declareEnum env
-  let e ← parse ("\n".intercalate (lines.filter (!isEnumDecl ·)))
+  -- Definitions and signatures apply in order, before the expression (D130).
+  let env ← (lines.filter isFnStatement).foldlM Env.fnStatement env
+  let e ← parse ("\n".intercalate (lines.filter fun l => !isEnumDecl l && !isFnStatement l))
   eval env e
 
 def run (src : String) : R Datum := runIn {} src
+
 
 /-- For the law checks, which compare arrays. -/
 def runValue (src : String) : R Value := do

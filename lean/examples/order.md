@@ -25,7 +25,7 @@ in `reduce-scan.md`.
    goes is a policy the program states (skip with 닢, fill with 깊). 삿 moves
    elements without comparing them, so it reverses absent elements too.
 6. **Keyed sorts are minted: 샌 k d and 색 k d** reorder d by the keys k,
-   ascending or descending, stably (§19.1's verifier-checked candidates, the
+   ascending or descending, stably (the verifier-checked candidates in the Design queue's TODO list, the
    §3.2 "sort by key ✓" cell). `F새 k d` sorts by a comparison on the keys.
    The keys are a vector as long as d's first axis; a matrix's rows move
    together.
